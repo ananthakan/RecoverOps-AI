@@ -1,0 +1,43 @@
+{
+  "incident_id": "INC-2027-004",
+  "generated_at": "2026-12-24T17:46:07.213615+00:00",
+  "read_only_mode": true,
+  "changes_applied": false,
+  "execution_allowed": false,
+  "strategy_used": "not_run",
+  "sources_queried": [],
+  "evidence_validation": null,
+  "dependency_summary": {},
+  "secrets_masked_count": 0,
+  "untrusted_injection_warnings": [],
+  "investigation_errors": [],
+  "audit_trail": [
+    {
+      "step_index": 1,
+      "timestamp": "2026-12-24T17:46:07.213126Z",
+      "agent_name": "DetectionAgent",
+      "action": "detect_incident",
+      "tool_name": null,
+      "read_only": true,
+      "input_summary": "incident_id=INC-2027-004, logs=1, metrics=3, deployments=0, configs=0, dependencies=1",
+      "output_summary": "No abnormal incident detected across 3 metric(s) and 1 log(s); system appears healthy.",
+      "evidence_ids": [],
+      "status": "success",
+      "duration_ms": 0.375,
+      "warnings": [],
+      "metadata": {
+        "is_anomalous": false,
+        "primary_domain": "unknown",
+        "domain_confidence": 0.0,
+        "severity": "INFO",
+        "signal_count": 0
+      }
+    }
+  ],
+  "security_summary": {
+    "read_only_mode": true,
+    "execution_blocked": true,
+    "secrets_masked_count": 0,
+    "injection_warnings": []
+  }
+}

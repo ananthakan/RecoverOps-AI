@@ -1,0 +1,20 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "recoverops-ai"
+version = "0.1.0"
+description = "AI-powered read-only Incident Intelligence multi-agent backend for SHAASTRA 2027 Self-Healing Platform"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "pydantic>=2.0",
+    "google-genai>=1.0",
+    "python-dotenv>=1.0",
+    "streamlit>=1.30",
+    "plotly>=5.0",
+]
+
+[tool.setuptools.packages.find]
+include = ["recoverops*"]

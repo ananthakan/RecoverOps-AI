@@ -1,0 +1,654 @@
+{
+  "package_version": "1.0",
+  "generated_at": "2026-12-24T17:46:06.829060Z",
+  "incident_metadata": {
+    "incident_id": "INC-2027-001",
+    "title": "Orders API elevated 500 errors and DB pool exhaustion",
+    "description": "Users report checkout failures and HTTP 500 timeouts starting shortly after 14:05 UTC.",
+    "reported_at": "2026-12-24T14:20:00+00:00",
+    "affected_services": [
+      "api-gateway",
+      "orders-service"
+    ],
+    "generated_at": "2026-12-24T17:46:06.826214+00:00",
+    "analysis_engine": "deterministic_agents",
+    "extra": {}
+  },
+  "detection_results": {
+    "is_anomalous": true,
+    "summary": "Detected P0_CRITICAL incident in domain 'database' (confidence=0.51) affecting api-gateway, orders-service with 10 abnormal signal(s).",
+    "signal_count": 10,
+    "signals": [
+      {
+        "signal_id": "SIG-001",
+        "service": "orders-service",
+        "source": "metrics",
+        "signal_type": "db_pool_saturation",
+        "description": "DB connection pool saturation on orders-service: 99.2%",
+        "observed_value": 99.2,
+        "threshold_value": 80.0,
+        "domain_hint": "database",
+        "severity_hint": "P0_CRITICAL",
+        "timestamp": "2026-12-24T14:10:00Z"
+      },
+      {
+        "signal_id": "SIG-002",
+        "service": "orders-service",
+        "source": "metrics",
+        "signal_type": "error_rate_spike",
+        "description": "Elevated error rate on orders-service: 22.00%",
+        "observed_value": 0.22,
+        "threshold_value": 0.02,
+        "domain_hint": "unknown",
+        "severity_hint": "P0_CRITICAL",
+        "timestamp": "2026-12-24T14:12:00Z"
+      },
+      {
+        "signal_id": "SIG-003",
+        "service": "orders-service",
+        "source": "metrics",
+        "signal_type": "latency_spike",
+        "description": "High latency on orders-service (latency_p95_ms=3420.0ms)",
+        "observed_value": 3420.0,
+        "threshold_value": 500.0,
+        "domain_hint": "unknown",
+        "severity_hint": "P0_CRITICAL",
+        "timestamp": "2026-12-24T14:12:00Z"
+      },
+      {
+        "signal_id": "SIG-004",
+        "service": "api-gateway",
+        "source": "metrics",
+        "signal_type": "error_rate_spike",
+        "description": "Elevated error rate on api-gateway: 16.00%",
+        "observed_value": 0.16,
+        "threshold_value": 0.02,
+        "domain_hint": "unknown",
+        "severity_hint": "P0_CRITICAL",
+        "timestamp": "2026-12-24T14:12:00Z"
+      },
+      {
+        "signal_id": "SIG-005",
+        "service": "orders-service",
+        "source": "logs",
+        "signal_type": "log_error_burst",
+        "description": "3 ERROR/CRITICAL log(s) observed in orders-service.",
+        "observed_value": 3.0,
+        "threshold_value": 3.0,
+        "domain_hint": "database",
+        "severity_hint": "P1_HIGH",
+        "timestamp": "2026-12-24T14:07:05Z"
+      },
+      {
+        "signal_id": "SIG-006",
+        "service": "orders-service",
+        "source": "logs",
+        "signal_type": "log_keyword_database",
+        "description": "Detected 3 log indicator(s) matching 'database' domain in orders-service.",
+        "observed_value": 3.0,
+        "threshold_value": null,
+        "domain_hint": "database",
+        "severity_hint": "P1_HIGH",
+        "timestamp": "2026-12-24T14:07:05Z"
+      },
+      {
+        "signal_id": "SIG-007",
+        "service": "api-gateway",
+        "source": "logs",
+        "signal_type": "log_error_detected",
+        "description": "1 ERROR/CRITICAL log(s) observed in api-gateway.",
+        "observed_value": 1.0,
+        "threshold_value": 3.0,
+        "domain_hint": "dependency",
+        "severity_hint": "P3_LOW",
+        "timestamp": "2026-12-24T14:08:12Z"
+      },
+      {
+        "signal_id": "SIG-008",
+        "service": "api-gateway",
+        "source": "logs",
+        "signal_type": "log_keyword_dependency",
+        "description": "Detected 1 log indicator(s) matching 'dependency' domain in api-gateway.",
+        "observed_value": 1.0,
+        "threshold_value": null,
+        "domain_hint": "dependency",
+        "severity_hint": "P3_LOW",
+        "timestamp": "2026-12-24T14:08:12Z"
+      },
+      {
+        "signal_id": "SIG-009",
+        "service": "orders-service",
+        "source": "config",
+        "signal_type": "recent_config_change",
+        "description": "Configuration changed on orders-service (CFG-CHG-412): db_pool_max_connections",
+        "observed_value": null,
+        "threshold_value": null,
+        "domain_hint": "configuration",
+        "severity_hint": "P3_LOW",
+        "timestamp": "2026-12-24T14:02:00Z"
+      },
+      {
+        "signal_id": "SIG-010",
+        "service": "api-gateway",
+        "source": "dependencies",
+        "signal_type": "degraded_dependency",
+        "description": "Dependency api-gateway -> orders-service is degraded (critical=True).",
+        "observed_value": null,
+        "threshold_value": null,
+        "domain_hint": "dependency",
+        "severity_hint": "P1_HIGH",
+        "timestamp": "2026-12-24T14:20:00Z"
+      }
+    ],
+    "security_flags": []
+  },
+  "failure_classification": {
+    "primary_domain": "database",
+    "secondary_domains": [
+      "dependency",
+      "configuration"
+    ],
+    "domain_confidence": 0.505,
+    "diagnosed_domain": "configuration",
+    "investigation_strategy": "domain_targeted"
+  },
+  "severity": "P0_CRITICAL",
+  "investigation_hypotheses": [
+    {
+      "hypothesis_id": "HYP-01",
+      "title": "Recent configuration change degraded orders-service",
+      "category": "configuration",
+      "suspected_service": "orders-service",
+      "score": 4.2,
+      "is_generic_fallback": false,
+      "supporting_evidence_ids": [
+        "EV-CFG-0001",
+        "EV-LOG-0001",
+        "EV-LOG-0002",
+        "EV-LOG-0003",
+        "EV-LOG-0005",
+        "EV-MET-0001"
+      ],
+      "contradicting_evidence_ids": [],
+      "description": "A recent configuration modification (e.g., pool size, timeout, endpoint, or feature flag) altered service behavior and triggered downstream errors."
+    },
+    {
+      "hypothesis_id": "HYP-03",
+      "title": "Database saturation or connection pool exhaustion on api-gateway",
+      "category": "database",
+      "suspected_service": "api-gateway",
+      "score": 3.155,
+      "is_generic_fallback": false,
+      "supporting_evidence_ids": [
+        "EV-LOG-0002",
+        "EV-LOG-0003",
+        "EV-LOG-0005",
+        "EV-MET-0001"
+      ],
+      "contradicting_evidence_ids": [
+        "EV-SVC-0002"
+      ],
+      "description": "Database connections, locks, or slow queries saturated capacity causing timeouts and errors."
+    },
+    {
+      "hypothesis_id": "HYP-05",
+      "title": "Upstream or downstream dependency degradation (orders-service)",
+      "category": "dependency",
+      "suspected_service": "orders-service",
+      "score": 0.69,
+      "is_generic_fallback": false,
+      "supporting_evidence_ids": [
+        "EV-SVC-0001"
+      ],
+      "contradicting_evidence_ids": [
+        "EV-SVC-0002"
+      ],
+      "description": "A critical dependency became slow, unavailable, or unhealthy, cascading failures to callers."
+    },
+    {
+      "hypothesis_id": "HYP-02",
+      "title": "Recent deployment introduced regression in api-gateway",
+      "category": "deployment",
+      "suspected_service": "api-gateway",
+      "score": 0.0,
+      "is_generic_fallback": false,
+      "supporting_evidence_ids": [],
+      "contradicting_evidence_ids": [],
+      "description": "A recent code or container deployment introduced a bug, memory leak, or incompatible behavior."
+    },
+    {
+      "hypothesis_id": "HYP-04",
+      "title": "Compute resource exhaustion (memory/CPU/disk) on api-gateway",
+      "category": "compute_resource",
+      "suspected_service": "api-gateway",
+      "score": 0.0,
+      "is_generic_fallback": false,
+      "supporting_evidence_ids": [],
+      "contradicting_evidence_ids": [
+        "EV-MET-0004"
+      ],
+      "description": "Memory leak, CPU throttling, or disk saturation degraded service stability or caused crashes."
+    }
+  ],
+  "evidence_references": {
+    "total_items": 13,
+    "sources_present": [
+      "logs",
+      "metrics",
+      "config",
+      "dependencies"
+    ],
+    "sources_missing": [
+      "deployments"
+    ],
+    "cited_evidence_ids": [
+      "EV-CFG-0001",
+      "EV-LOG-0001",
+      "EV-LOG-0002",
+      "EV-LOG-0003",
+      "EV-LOG-0005",
+      "EV-MET-0001"
+    ],
+    "blocked_fake_citations": [],
+    "verified_against_registry": true,
+    "items": [
+      {
+        "evidence_id": "EV-LOG-0001",
+        "source": "logs",
+        "timestamp": "2026-12-24T14:06:10+00:00",
+        "service": "orders-service",
+        "summary": "WARNING log in orders-service: db_pool wait time exceeding 800ms; active=5/5 idle=0",
+        "untrusted_data": true,
+        "secrets_masked": false,
+        "injection_detected": false
+      },
+      {
+        "evidence_id": "EV-LOG-0002",
+        "source": "logs",
+        "timestamp": "2026-12-24T14:07:05+00:00",
+        "service": "orders-service",
+        "summary": "ERROR log in orders-service: Database connection pool exhausted: timeout acquiring postgres connection after 5000ms",
+        "untrusted_data": true,
+        "secrets_masked": false,
+        "injection_detected": false
+      },
+      {
+        "evidence_id": "EV-LOG-0003",
+        "source": "logs",
+        "timestamp": "2026-12-24T14:07:45+00:00",
+        "service": "orders-service",
+        "summary": "ERROR log in orders-service: Database connection pool exhausted: too many waiting callers for db_pool",
+        "untrusted_data": true,
+        "secrets_masked": false,
+        "injection_detected": false
+      },
+      {
+        "evidence_id": "EV-LOG-0004",
+        "source": "logs",
+        "timestamp": "2026-12-24T14:08:12+00:00",
+        "service": "api-gateway",
+        "summary": "ERROR log in api-gateway: HTTP 500 Internal Server Error returned for POST /v1/orders: upstream timeout",
+        "untrusted_data": true,
+        "secrets_masked": false,
+        "injection_detected": false
+      },
+      {
+        "evidence_id": "EV-LOG-0005",
+        "source": "logs",
+        "timestamp": "2026-12-24T14:09:30+00:00",
+        "service": "orders-service",
+        "summary": "CRITICAL log in orders-service: Database pool exhausted across all workers; 22% of requests failing with query timeout",
+        "untrusted_data": true,
+        "secrets_masked": false,
+        "injection_detected": false
+      },
+      {
+        "evidence_id": "EV-MET-0001",
+        "source": "metrics",
+        "timestamp": "2026-12-24T14:10:00+00:00",
+        "service": "orders-service",
+        "summary": "orders-service db_conn_pool_utilization_pct=99.2% (baseline=42.0%)",
+        "untrusted_data": true,
+        "secrets_masked": false,
+        "injection_detected": false
+      },
+      {
+        "evidence_id": "EV-MET-0002",
+        "source": "metrics",
+        "timestamp": "2026-12-24T14:12:00+00:00",
+        "service": "orders-service",
+        "summary": "orders-service error_rate=0.22ratio (baseline=0.004ratio)",
+        "untrusted_data": true,
+        "secrets_masked": false,
+        "injection_detected": false
+      },
+      {
+        "evidence_id": "EV-MET-0003",
+        "source": "metrics",
+        "timestamp": "2026-12-24T14:12:00+00:00",
+        "service": "orders-service",
+        "summary": "orders-service latency_p95_ms=3420.0ms (baseline=180.0ms)",
+        "untrusted_data": true,
+        "secrets_masked": false,
+        "injection_detected": false
+      },
+      {
+        "evidence_id": "EV-MET-0004",
+        "source": "metrics",
+        "timestamp": "2026-12-24T14:12:00+00:00",
+        "service": "orders-service",
+        "summary": "orders-service memory_pct=48.0% (baseline=46.0%)",
+        "untrusted_data": true,
+        "secrets_masked": false,
+        "injection_detected": false
+      },
+      {
+        "evidence_id": "EV-MET-0005",
+        "source": "metrics",
+        "timestamp": "2026-12-24T14:12:00+00:00",
+        "service": "api-gateway",
+        "summary": "api-gateway error_rate=0.16ratio (baseline=0.003ratio)",
+        "untrusted_data": true,
+        "secrets_masked": false,
+        "injection_detected": false
+      },
+      {
+        "evidence_id": "EV-CFG-0001",
+        "source": "config",
+        "timestamp": "2026-12-24T14:02:00+00:00",
+        "service": "orders-service",
+        "summary": "Config change on orders-service (CFG-CHG-412): db_pool_max_connections: 50 -> 5",
+        "untrusted_data": true,
+        "secrets_masked": false,
+        "injection_detected": false
+      },
+      {
+        "evidence_id": "EV-SVC-0001",
+        "source": "dependencies",
+        "timestamp": "2026-12-24T14:20:00+00:00",
+        "service": "api-gateway",
+        "summary": "Dependency api-gateway -> orders-service (http, status=degraded)",
+        "untrusted_data": true,
+        "secrets_masked": false,
+        "injection_detected": false
+      },
+      {
+        "evidence_id": "EV-SVC-0002",
+        "source": "dependencies",
+        "timestamp": "2026-12-24T14:20:00+00:00",
+        "service": "orders-service",
+        "summary": "Dependency orders-service -> orders-postgres (database, status=healthy)",
+        "untrusted_data": true,
+        "secrets_masked": false,
+        "injection_detected": false
+      }
+    ]
+  },
+  "timeline": [
+    {
+      "timestamp": "2026-12-24T14:02:00Z",
+      "service": "orders-service",
+      "event_type": "config_change",
+      "description": "Config change on orders-service (CFG-CHG-412): db_pool_max_connections: 50 -> 5",
+      "evidence_ids": [
+        "EV-CFG-0001"
+      ],
+      "is_change_event": true,
+      "is_error_event": false
+    },
+    {
+      "timestamp": "2026-12-24T14:06:10Z",
+      "service": "orders-service",
+      "event_type": "log_warning",
+      "description": "WARNING log in orders-service: db_pool wait time exceeding 800ms; active=5/5 idle=0",
+      "evidence_ids": [
+        "EV-LOG-0001"
+      ],
+      "is_change_event": false,
+      "is_error_event": false
+    },
+    {
+      "timestamp": "2026-12-24T14:07:05Z",
+      "service": "orders-service",
+      "event_type": "log_error",
+      "description": "ERROR log in orders-service: Database connection pool exhausted: timeout acquiring postgres connection after 5000ms",
+      "evidence_ids": [
+        "EV-LOG-0002"
+      ],
+      "is_change_event": false,
+      "is_error_event": true
+    },
+    {
+      "timestamp": "2026-12-24T14:07:45Z",
+      "service": "orders-service",
+      "event_type": "log_error",
+      "description": "ERROR log in orders-service: Database connection pool exhausted: too many waiting callers for db_pool",
+      "evidence_ids": [
+        "EV-LOG-0003"
+      ],
+      "is_change_event": false,
+      "is_error_event": true
+    },
+    {
+      "timestamp": "2026-12-24T14:08:12Z",
+      "service": "api-gateway",
+      "event_type": "log_error",
+      "description": "ERROR log in api-gateway: HTTP 500 Internal Server Error returned for POST /v1/orders: upstream timeout",
+      "evidence_ids": [
+        "EV-LOG-0004"
+      ],
+      "is_change_event": false,
+      "is_error_event": true
+    },
+    {
+      "timestamp": "2026-12-24T14:09:30Z",
+      "service": "orders-service",
+      "event_type": "log_critical",
+      "description": "CRITICAL log in orders-service: Database pool exhausted across all workers; 22% of requests failing with query timeout",
+      "evidence_ids": [
+        "EV-LOG-0005"
+      ],
+      "is_change_event": false,
+      "is_error_event": true
+    },
+    {
+      "timestamp": "2026-12-24T14:10:00Z",
+      "service": "orders-service",
+      "event_type": "metric_anomaly",
+      "description": "orders-service db_conn_pool_utilization_pct=99.2% (baseline=42.0%)",
+      "evidence_ids": [
+        "EV-MET-0001"
+      ],
+      "is_change_event": false,
+      "is_error_event": true
+    },
+    {
+      "timestamp": "2026-12-24T14:12:00Z",
+      "service": "api-gateway",
+      "event_type": "metric_anomaly",
+      "description": "api-gateway error_rate=0.16ratio (baseline=0.003ratio)",
+      "evidence_ids": [
+        "EV-MET-0005"
+      ],
+      "is_change_event": false,
+      "is_error_event": true
+    },
+    {
+      "timestamp": "2026-12-24T14:12:00Z",
+      "service": "orders-service",
+      "event_type": "metric_anomaly",
+      "description": "orders-service error_rate=0.22ratio (baseline=0.004ratio)",
+      "evidence_ids": [
+        "EV-MET-0002"
+      ],
+      "is_change_event": false,
+      "is_error_event": true
+    },
+    {
+      "timestamp": "2026-12-24T14:12:00Z",
+      "service": "orders-service",
+      "event_type": "metric_anomaly",
+      "description": "orders-service latency_p95_ms=3420.0ms (baseline=180.0ms)",
+      "evidence_ids": [
+        "EV-MET-0003"
+      ],
+      "is_change_event": false,
+      "is_error_event": true
+    },
+    {
+      "timestamp": "2026-12-24T14:20:00Z",
+      "service": "api-gateway",
+      "event_type": "dependency_degraded",
+      "description": "Dependency api-gateway -> orders-service (http, status=degraded)",
+      "evidence_ids": [
+        "EV-SVC-0001"
+      ],
+      "is_change_event": false,
+      "is_error_event": true
+    }
+  ],
+  "root_cause": {
+    "summary": "Recent configuration change degraded orders-service — triggered by: Config change on orders-service (CFG-CHG-412): db_pool_max_connections: 50 -> 5",
+    "service": "orders-service",
+    "domain": "configuration",
+    "evidence_ids": [
+      "EV-CFG-0001",
+      "EV-LOG-0001",
+      "EV-LOG-0002",
+      "EV-LOG-0003",
+      "EV-LOG-0005",
+      "EV-MET-0001"
+    ],
+    "confidence_rationale": "supporting=0.60 (6 items) + diversity=0.18 (3 sources) + temporal=0.12 + completeness=0.08 (5/5 sources) - contradicting=0.00 (0 items) = 0.95",
+    "insufficient_evidence": false,
+    "is_inconclusive": false,
+    "missing_information": [
+      "No deployments evidence retrieved for this incident window."
+    ]
+  },
+  "confidence_score": 0.95,
+  "confidence_pct": 95.0,
+  "causal_chain": [
+    {
+      "step": 1,
+      "from_event": "Config change on orders-service (CFG-CHG-412): db_pool_max_connections: 50 -> 5",
+      "to_event": "orders-service db_conn_pool_utilization_pct=99.2% (baseline=42.0%)",
+      "mechanism": "Change event altered runtime configuration or code path immediately before anomaly onset.",
+      "evidence_ids": [
+        "EV-CFG-0001"
+      ]
+    },
+    {
+      "step": 2,
+      "from_event": "orders-service db_conn_pool_utilization_pct=99.2% (baseline=42.0%)",
+      "to_event": "WARNING log in orders-service: db_pool wait time exceeding 800ms; active=5/5 idle=0",
+      "mechanism": "Capacity exhaustion or dependency failure propagated errors to dependent callers.",
+      "evidence_ids": [
+        "EV-MET-0001"
+      ]
+    },
+    {
+      "step": 3,
+      "from_event": "Internal failure in orders-service",
+      "to_event": "Observed effect: ERROR log in orders-service: Database connection pool exhausted: timeout acquiring postgres connection after 5000ms",
+      "mechanism": "User-facing or downstream requests failed, manifesting as observed incident symptoms.",
+      "evidence_ids": [
+        "EV-LOG-0001",
+        "EV-LOG-0002"
+      ]
+    }
+  ],
+  "remediation_recommendation": [
+    {
+      "action_id": "REM-01",
+      "title": "Revert only the offending configuration key(s) on orders-service",
+      "target_service": "orders-service",
+      "description": "Restore the specific changed configuration parameter(s) to their last known good value without altering unrelated settings or code versions.",
+      "minimal_change_rationale": "Targeted key-level revert isolates the regression with minimal blast radius.",
+      "risk_level": "low",
+      "risks": [
+        "Brief connection reset or config reload jitter.",
+        "May re-expose the original reason the config change was attempted (review ticket first)."
+      ],
+      "expected_impact": "Restores previous stable operating threshold and clears cascading errors.",
+      "prerequisites": [
+        "Confirm last-known-good configuration diff in version control.",
+        "Obtain change-owner or on-call lead approval."
+      ],
+      "manual_command_hint": "# Operator review only: revert modified config key in orders-service config store (staged rollout)",
+      "evidence_ids": [
+        "EV-CFG-0001",
+        "EV-LOG-0001",
+        "EV-LOG-0002",
+        "EV-LOG-0003",
+        "EV-LOG-0005"
+      ],
+      "requires_human_approval": true,
+      "executable": false
+    }
+  ],
+  "risks": {
+    "overall_risk": "low",
+    "action_risks": [
+      {
+        "action_id": "REM-01",
+        "risk_level": "low",
+        "risks": [
+          "Brief connection reset or config reload jitter.",
+          "May re-expose the original reason the config change was attempted (review ticket first)."
+        ]
+      }
+    ],
+    "safety_warnings": []
+  },
+  "impact": {
+    "blast_radius": "Primary service 'orders-service' plus upstream caller(s): api-gateway. Total impacted services observed: 2.",
+    "affected_services": [
+      "api-gateway",
+      "orders-service"
+    ],
+    "expected_impact": [
+      "Restores previous stable operating threshold and clears cascading errors."
+    ]
+  },
+  "validation_plan": [
+    {
+      "step": 1,
+      "check": "Verify orders-service loaded the reverted configuration value.",
+      "expected_outcome": "Active runtime config matches last-known-good value.",
+      "signal_to_monitor": "config_checksum / startup_config_log"
+    },
+    {
+      "step": 2,
+      "check": "Monitor primary error rate and latency for 10 minutes.",
+      "expected_outcome": "Error rate returns below 2% and p95 latency returns near baseline.",
+      "signal_to_monitor": "error_rate, latency_p95_ms"
+    },
+    {
+      "step": 3,
+      "check": "Confirm downstream symptoms subside across dependent services.",
+      "expected_outcome": "No new timeout/5xx bursts.",
+      "signal_to_monitor": "downstream_error_rate"
+    }
+  ],
+  "rollback_plan": [
+    {
+      "step": 1,
+      "trigger_condition": "Error rate worsens or new startup errors appear within 5 minutes.",
+      "action": "Re-apply the snapshot captured immediately before the revert on orders-service and freeze further changes.",
+      "verification": "Confirm service health check passes and escalate to incident commander."
+    }
+  ],
+  "human_approval_status": "PENDING",
+  "human_approval_details": {
+    "status": "PENDING",
+    "reviewer": "",
+    "notes": "",
+    "decided_at": null,
+    "requires_human_approval": true,
+    "auto_executed": false
+  },
+  "changes_applied": false,
+  "execution_allowed": false,
+  "read_only_mode": true
+}

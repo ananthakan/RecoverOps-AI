@@ -1,0 +1,80 @@
+{
+  "package_version": "1.0",
+  "generated_at": "2026-12-24T17:46:07.213510Z",
+  "incident_metadata": {
+    "incident_id": "INC-2027-004",
+    "title": "Healthy baseline window",
+    "description": "Routine health check snapshot with normal traffic and latency.",
+    "reported_at": "2026-12-24T19:00:00+00:00",
+    "affected_services": [],
+    "generated_at": "2026-12-24T17:46:07.213218+00:00",
+    "analysis_engine": "detection_only",
+    "extra": {}
+  },
+  "detection_results": {
+    "is_anomalous": false,
+    "summary": "No abnormal incident detected across 3 metric(s) and 1 log(s); system appears healthy.",
+    "signal_count": 0,
+    "signals": [],
+    "security_flags": []
+  },
+  "failure_classification": {
+    "primary_domain": "unknown",
+    "secondary_domains": [],
+    "domain_confidence": 0.0,
+    "diagnosed_domain": "unknown",
+    "investigation_strategy": "not_run"
+  },
+  "severity": "INFO",
+  "investigation_hypotheses": [],
+  "evidence_references": {
+    "total_items": 0,
+    "sources_present": [],
+    "sources_missing": [],
+    "cited_evidence_ids": [],
+    "blocked_fake_citations": [],
+    "verified_against_registry": true,
+    "items": []
+  },
+  "timeline": [],
+  "root_cause": {
+    "summary": "No incident detected (healthy baseline).",
+    "service": null,
+    "domain": "unknown",
+    "evidence_ids": [],
+    "confidence_rationale": "No abnormal signals detected.",
+    "insufficient_evidence": false,
+    "is_inconclusive": false,
+    "missing_information": []
+  },
+  "confidence_score": 1.0,
+  "confidence_pct": 100.0,
+  "causal_chain": [],
+  "remediation_recommendation": [],
+  "risks": {
+    "overall_risk": "low",
+    "action_risks": [],
+    "safety_warnings": []
+  },
+  "impact": {
+    "blast_radius": "None",
+    "affected_services": [],
+    "expected_impact": [
+      "No remediation required."
+    ]
+  },
+  "validation_plan": [],
+  "rollback_plan": [],
+  "human_approval_status": "PENDING",
+  "human_approval_details": {
+    "status": "PENDING",
+    "reviewer": "",
+    "notes": "",
+    "decided_at": null,
+    "requires_human_approval": true,
+    "auto_executed": false
+  },
+  "changes_applied": false,
+  "execution_allowed": false,
+  "read_only_mode": true
+}

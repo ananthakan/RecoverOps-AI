@@ -1,0 +1,126 @@
+{
+  "incident_id": "INC-NET-103",
+  "title": "Edge gateway 502/504 errors and TLS handshake resets to payments-api",
+  "description": "External payment webhooks and customer card checkouts began failing immediately at 16:00 UTC with Bad Gateway errors.",
+  "environment": "production",
+  "reported_at": "2026-12-24T16:25:00Z",
+  "affected_services": ["edge-proxy", "payments-api"],
+  "metadata": {
+    "region": "eu-west-1",
+    "cluster": "prod-edge-01",
+    "alert_source": "envoy-ingress-monitor",
+    "ticket_id": "OPS-4439",
+    "on_call_team": "network-security"
+  },
+  "logs": [
+    {
+      "timestamp": "2026-12-24T16:00:05Z",
+      "service": "edge-proxy",
+      "level": "ERROR",
+      "message": "TLS handshake failed for upstream payments-api.internal: certificate expired at 2026-12-24T16:00:00Z",
+      "attributes": {"tls_error": "X509_V_ERR_CERT_HAS_EXPIRED", "upstream": "payments-api"}
+    },
+    {
+      "timestamp": "2026-12-24T16:01:20Z",
+      "service": "edge-proxy",
+      "level": "ERROR",
+      "message": "HTTP 502 Bad Gateway returned to client: connection reset by peer during SSL negotiation",
+      "attributes": {"status_code": 502, "error_code": "ECONNRESET"}
+    },
+    {
+      "timestamp": "2026-12-24T16:03:45Z",
+      "service": "edge-proxy",
+      "level": "CRITICAL",
+      "message": "DNS/TLS transport probe failing 92% of calls to payments-api; 504 gateway timeout spikes reported",
+      "attributes": {"status_code": 504}
+    },
+    {
+      "timestamp": "2026-12-24T16:05:10Z",
+      "service": "payments-api",
+      "level": "WARNING",
+      "message": "Inbound SSL socket reset before HTTP request headers received from edge-proxy",
+      "attributes": {"peer": "edge-proxy"}
+    }
+  ],
+  "metrics": [
+    {
+      "timestamp": "2026-12-24T16:10:00Z",
+      "service": "edge-proxy",
+      "name": "error_rate",
+      "value": 0.41,
+      "unit": "ratio",
+      "baseline": 0.002,
+      "tags": {"status_family": "502_504"}
+    },
+    {
+      "timestamp": "2026-12-24T16:10:00Z",
+      "service": "edge-proxy",
+      "name": "latency_p95_ms",
+      "value": 3100.0,
+      "unit": "ms",
+      "baseline": 95.0
+    },
+    {
+      "timestamp": "2026-12-24T16:10:00Z",
+      "service": "payments-api",
+      "name": "cpu_utilization_pct",
+      "value": 14.0,
+      "unit": "%",
+      "baseline": 38.0
+    },
+    {
+      "timestamp": "2026-12-24T16:10:00Z",
+      "service": "payments-api",
+      "name": "memory_utilization_pct",
+      "value": 41.0,
+      "unit": "%",
+      "baseline": 43.0
+    }
+  ],
+  "deployments": [
+    {
+      "deployment_id": "DEP-2901",
+      "timestamp": "2026-12-22T09:00:00Z",
+      "service": "payments-api",
+      "version": "v5.0.4",
+      "previous_version": "v5.0.3",
+      "deployer": "release-bot",
+      "status": "succeeded",
+      "summary": "Routine dependency patch release 2 days prior",
+      "changed_files": ["requirements.txt"]
+    }
+  ],
+  "configs": [
+    {
+      "config_id": "CFG-TLS-088",
+      "timestamp": "2026-12-24T16:00:00Z",
+      "service": "edge-proxy",
+      "environment": "production",
+      "values": {
+        "upstream_tls_verify": "strict",
+        "cert_renewal_mode": "manual",
+        "cert_not_after": "2026-12-24T16:00:00Z"
+      },
+      "changes": [],
+      "notes": "Auto-renewal cron disabled during November migration"
+    }
+  ],
+  "dependencies": [
+    {
+      "source_service": "edge-proxy",
+      "target_service": "payments-api",
+      "dependency_type": "http",
+      "critical": true,
+      "status": "degraded",
+      "notes": "TLS negotiation failing at transport layer"
+    },
+    {
+      "source_service": "payments-api",
+      "target_service": "payments-ledger-db",
+      "dependency_type": "database",
+      "critical": true,
+      "status": "healthy",
+      "notes": "No DB alerts"
+    }
+  ]
+}

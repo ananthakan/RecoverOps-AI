@@ -1,0 +1,53 @@
+{
+  "incident_id": "INC-2027-004",
+  "title": "Healthy baseline window",
+  "description": "Routine health check snapshot with normal traffic and latency.",
+  "environment": "production",
+  "reported_at": "2026-12-24T19:00:00Z",
+  "affected_services": [],
+  "logs": [
+    {
+      "timestamp": "2026-12-24T18:55:00Z",
+      "service": "catalog-service",
+      "level": "INFO",
+      "message": "Health check OK; cache hit ratio 96.4%"
+    }
+  ],
+  "metrics": [
+    {
+      "timestamp": "2026-12-24T18:58:00Z",
+      "service": "catalog-service",
+      "name": "error_rate",
+      "value": 0.002,
+      "unit": "ratio",
+      "baseline": 0.002
+    },
+    {
+      "timestamp": "2026-12-24T18:58:00Z",
+      "service": "catalog-service",
+      "name": "latency_p95_ms",
+      "value": 115.0,
+      "unit": "ms",
+      "baseline": 110.0
+    },
+    {
+      "timestamp": "2026-12-24T18:58:00Z",
+      "service": "catalog-service",
+      "name": "memory_utilization_pct",
+      "value": 45.0,
+      "unit": "%",
+      "baseline": 44.0
+    }
+  ],
+  "deployments": [],
+  "configs": [],
+  "dependencies": [
+    {
+      "source_service": "api-gateway",
+      "target_service": "catalog-service",
+      "dependency_type": "http",
+      "critical": true,
+      "status": "healthy"
+    }
+  ]
+}

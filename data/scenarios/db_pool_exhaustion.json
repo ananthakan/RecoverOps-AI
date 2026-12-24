@@ -1,0 +1,126 @@
+{
+  "incident_id": "INC-2027-001",
+  "title": "Orders API elevated 500 errors and DB pool exhaustion",
+  "description": "Users report checkout failures and HTTP 500 timeouts starting shortly after 14:05 UTC.",
+  "environment": "production",
+  "reported_at": "2026-12-24T14:20:00Z",
+  "affected_services": ["orders-service", "api-gateway"],
+  "logs": [
+    {
+      "timestamp": "2026-12-24T14:06:10Z",
+      "service": "orders-service",
+      "level": "WARNING",
+      "message": "db_pool wait time exceeding 800ms; active=5/5 idle=0",
+      "attributes": {"pool_max": 5, "waiting_requests": 14}
+    },
+    {
+      "timestamp": "2026-12-24T14:07:05Z",
+      "service": "orders-service",
+      "level": "ERROR",
+      "message": "Database connection pool exhausted: timeout acquiring postgres connection after 5000ms",
+      "attributes": {"db_host": "orders-db.internal", "error_code": "POOL_TIMEOUT"}
+    },
+    {
+      "timestamp": "2026-12-24T14:07:45Z",
+      "service": "orders-service",
+      "level": "ERROR",
+      "message": "Database connection pool exhausted: too many waiting callers for db_pool",
+      "attributes": {"error_code": "POOL_TIMEOUT"}
+    },
+    {
+      "timestamp": "2026-12-24T14:08:12Z",
+      "service": "api-gateway",
+      "level": "ERROR",
+      "message": "HTTP 500 Internal Server Error returned for POST /v1/orders: upstream timeout",
+      "attributes": {"status_code": 500}
+    },
+    {
+      "timestamp": "2026-12-24T14:09:30Z",
+      "service": "orders-service",
+      "level": "CRITICAL",
+      "message": "Database pool exhausted across all workers; 22% of requests failing with query timeout",
+      "attributes": {"error_code": "POOL_TIMEOUT"}
+    }
+  ],
+  "metrics": [
+    {
+      "timestamp": "2026-12-24T14:10:00Z",
+      "service": "orders-service",
+      "name": "db_conn_pool_utilization_pct",
+      "value": 99.2,
+      "unit": "%",
+      "baseline": 42.0
+    },
+    {
+      "timestamp": "2026-12-24T14:12:00Z",
+      "service": "orders-service",
+      "name": "error_rate",
+      "value": 0.22,
+      "unit": "ratio",
+      "baseline": 0.004
+    },
+    {
+      "timestamp": "2026-12-24T14:12:00Z",
+      "service": "orders-service",
+      "name": "latency_p95_ms",
+      "value": 3420.0,
+      "unit": "ms",
+      "baseline": 180.0
+    },
+    {
+      "timestamp": "2026-12-24T14:12:00Z",
+      "service": "orders-service",
+      "name": "memory_pct",
+      "value": 48.0,
+      "unit": "%",
+      "baseline": 46.0
+    },
+    {
+      "timestamp": "2026-12-24T14:12:00Z",
+      "service": "api-gateway",
+      "name": "error_rate",
+      "value": 0.16,
+      "unit": "ratio",
+      "baseline": 0.003
+    }
+  ],
+  "deployments": [],
+  "configs": [
+    {
+      "config_id": "CFG-CHG-412",
+      "timestamp": "2026-12-24T14:02:00Z",
+      "service": "orders-service",
+      "environment": "production",
+      "values": {
+        "db_pool_max_connections": "5",
+        "db_acquire_timeout_ms": "5000"
+      },
+      "changes": [
+        {
+          "key": "db_pool_max_connections",
+          "old_value": "50",
+          "new_value": "5"
+        }
+      ],
+      "notes": "Hotfix tuning applied during load config cleanup"
+    }
+  ],
+  "dependencies": [
+    {
+      "source_service": "api-gateway",
+      "target_service": "orders-service",
+      "dependency_type": "http",
+      "critical": true,
+      "status": "degraded",
+      "notes": "Elevated timeouts from orders-service"
+    },
+    {
+      "source_service": "orders-service",
+      "target_service": "orders-postgres",
+      "dependency_type": "database",
+      "critical": true,
+      "status": "healthy",
+      "notes": "Database server CPU is normal at 18%"
+    }
+  ]
+}

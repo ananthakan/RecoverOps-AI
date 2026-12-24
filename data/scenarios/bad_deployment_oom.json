@@ -1,0 +1,106 @@
+{
+  "incident_id": "INC-2027-002",
+  "title": "Billing service OOMKills and 503 outage after release v2.4.0",
+  "description": "Billing pods began restarting with OutOfMemory errors 12 minutes after deployment v2.4.0 completed.",
+  "environment": "production",
+  "reported_at": "2026-12-24T16:30:00Z",
+  "affected_services": ["billing-service"],
+  "logs": [
+    {
+      "timestamp": "2026-12-24T16:12:00Z",
+      "service": "billing-service",
+      "level": "WARNING",
+      "message": "Heap usage rose sharply to 86% on billing-service v2.4.0",
+      "attributes": {"version": "v2.4.0"}
+    },
+    {
+      "timestamp": "2026-12-24T16:16:30Z",
+      "service": "billing-service",
+      "level": "ERROR",
+      "message": "OOMKilled: container exceeded 2Gi memory limit due to suspected memory leak in v2.4.0 invoice cache",
+      "attributes": {"exit_code": 137, "version": "v2.4.0"}
+    },
+    {
+      "timestamp": "2026-12-24T16:18:10Z",
+      "service": "billing-service",
+      "level": "CRITICAL",
+      "message": "Out of memory crashloop on billing-service v2.4.0; returning HTTP 503 Service Unavailable",
+      "attributes": {"status_code": 503}
+    },
+    {
+      "timestamp": "2026-12-24T16:20:00Z",
+      "service": "billing-service",
+      "level": "ERROR",
+      "message": "Heap allocation failed with exception during regression path in v2.4.0",
+      "attributes": {"version": "v2.4.0"}
+    }
+  ],
+  "metrics": [
+    {
+      "timestamp": "2026-12-24T16:19:00Z",
+      "service": "billing-service",
+      "name": "memory_utilization_pct",
+      "value": 97.4,
+      "unit": "%",
+      "baseline": 54.0
+    },
+    {
+      "timestamp": "2026-12-24T16:20:00Z",
+      "service": "billing-service",
+      "name": "error_rate",
+      "value": 0.19,
+      "unit": "ratio",
+      "baseline": 0.002
+    },
+    {
+      "timestamp": "2026-12-24T16:20:00Z",
+      "service": "billing-service",
+      "name": "latency_p95_ms",
+      "value": 1850.0,
+      "unit": "ms",
+      "baseline": 210.0
+    }
+  ],
+  "deployments": [
+    {
+      "deployment_id": "DEP-884",
+      "timestamp": "2026-12-24T16:04:00Z",
+      "service": "billing-service",
+      "version": "v2.4.0",
+      "previous_version": "v2.3.9",
+      "deployer": "release-bot",
+      "status": "succeeded",
+      "summary": "Added in-memory invoice PDF cache",
+      "changed_files": ["src/cache/invoice_cache.py", "src/billing/handler.py"]
+    }
+  ],
+  "configs": [
+    {
+      "config_id": "CFG-SNAP-901",
+      "timestamp": "2026-12-24T16:00:00Z",
+      "service": "billing-service",
+      "environment": "production",
+      "values": {"memory_limit": "2Gi", "workers": "4"},
+      "changes": [],
+      "notes": "No configuration changes in window"
+    }
+  ],
+  "dependencies": [
+    {
+      "source_service": "checkout-service",
+      "target_service": "billing-service",
+      "dependency_type": "rpc",
+      "critical": true,
+      "status": "degraded",
+      "notes": "Receiving 503 responses during pod restarts"
+    },
+    {
+      "source_service": "billing-service",
+      "target_service": "billing-db",
+      "dependency_type": "database",
+      "critical": true,
+      "status": "healthy",
+      "notes": "DB healthy"
+    }
+  ]
+}

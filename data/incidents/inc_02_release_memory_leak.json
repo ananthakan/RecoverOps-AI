@@ -1,0 +1,141 @@
+{
+  "incident_id": "INC-DEP-102",
+  "title": "Invoice generator pod restart loop and HTTP 503 responses",
+  "description": "Multiple pods in invoice-service exited with code 137 shortly after the afternoon release rollout, causing downstream 503 errors.",
+  "environment": "production",
+  "reported_at": "2026-12-24T15:45:00Z",
+  "affected_services": ["invoice-service", "billing-gateway"],
+  "metadata": {
+    "region": "ap-south-1",
+    "cluster": "prod-eks-02",
+    "alert_source": "kube-state-metrics",
+    "ticket_id": "OPS-4423",
+    "on_call_team": "finops-core"
+  },
+  "logs": [
+    {
+      "timestamp": "2026-12-24T15:18:00Z",
+      "service": "invoice-service",
+      "level": "INFO",
+      "message": "Pod startup complete on release v3.8.2 with PDF buffer cache enabled",
+      "attributes": {"version": "v3.8.2", "replicas": 6}
+    },
+    {
+      "timestamp": "2026-12-24T15:24:15Z",
+      "service": "invoice-service",
+      "level": "WARNING",
+      "message": "Heap usage climbed from 49% to 84% in 6 minutes on v3.8.2 without GC reclamation",
+      "attributes": {"version": "v3.8.2", "heap_mb": 1720}
+    },
+    {
+      "timestamp": "2026-12-24T15:29:40Z",
+      "service": "invoice-service",
+      "level": "ERROR",
+      "message": "OOMKilled: container exceeded 2Gi memory limit; suspected memory leak in v3.8.2",
+      "attributes": {"exit_code": 137, "version": "v3.8.2"}
+    },
+    {
+      "timestamp": "2026-12-24T15:31:12Z",
+      "service": "invoice-service",
+      "level": "CRITICAL",
+      "message": "CrashLoopBackOff detected on 4/6 replicas of v3.8.2; out of memory termination repeating",
+      "attributes": {"restarts": 7, "version": "v3.8.2"}
+    },
+    {
+      "timestamp": "2026-12-24T15:33:00Z",
+      "service": "billing-gateway",
+      "level": "ERROR",
+      "message": "Returning HTTP 503 Service Unavailable for /v1/invoices/render due to unavailable upstream pods",
+      "attributes": {"status_code": 503}
+    }
+  ],
+  "metrics": [
+    {
+      "timestamp": "2026-12-24T15:30:00Z",
+      "service": "invoice-service",
+      "name": "memory_utilization_pct",
+      "value": 96.8,
+      "unit": "%",
+      "baseline": 48.0,
+      "tags": {"version": "v3.8.2"}
+    },
+    {
+      "timestamp": "2026-12-24T15:34:00Z",
+      "service": "invoice-service",
+      "name": "error_rate",
+      "value": 0.28,
+      "unit": "ratio",
+      "baseline": 0.003
+    },
+    {
+      "timestamp": "2026-12-24T15:34:00Z",
+      "service": "invoice-service",
+      "name": "latency_p95_ms",
+      "value": 2650.0,
+      "unit": "ms",
+      "baseline": 240.0
+    },
+    {
+      "timestamp": "2026-12-24T15:34:00Z",
+      "service": "invoice-service",
+      "name": "cpu_utilization_pct",
+      "value": 62.0,
+      "unit": "%",
+      "baseline": 42.0
+    }
+  ],
+  "deployments": [
+    {
+      "deployment_id": "DEP-3114",
+      "timestamp": "2026-12-24T15:15:00Z",
+      "service": "invoice-service",
+      "version": "v3.8.2",
+      "previous_version": "v3.8.1",
+      "deployer": "github-actions",
+      "status": "succeeded",
+      "summary": "Added unbounded in-process PDF byte cache for repeat downloads",
+      "changed_files": ["src/pdf/renderer.py", "src/cache/buffer_store.py"]
+    }
+  ],
+  "configs": [
+    {
+      "config_id": "CFG-INV-204",
+      "timestamp": "2026-12-24T10:00:00Z",
+      "service": "invoice-service",
+      "environment": "production",
+      "values": {
+        "container_memory_limit": "2Gi",
+        "replicas": "6",
+        "pdf_timeout_s": "10"
+      },
+      "changes": [],
+      "notes": "Unchanged baseline configuration"
+    }
+  ],
+  "dependencies": [
+    {
+      "source_service": "billing-gateway",
+      "target_service": "invoice-service",
+      "dependency_type": "http",
+      "critical": true,
+      "status": "degraded",
+      "notes": "503 errors during pod restarts"
+    },
+    {
+      "source_service": "invoice-service",
+      "target_service": "object-storage",
+      "dependency_type": "external",
+      "critical": true,
+      "status": "healthy",
+      "notes": "S3 API latency normal at 45ms"
+    },
+    {
+      "source_service": "invoice-service",
+      "target_service": "billing-postgres",
+      "dependency_type": "database",
+      "critical": true,
+      "status": "healthy",
+      "notes": "Connection count 22/100"
+    }
+  ]
+}

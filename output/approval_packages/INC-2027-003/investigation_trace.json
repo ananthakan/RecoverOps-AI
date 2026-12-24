@@ -1,0 +1,317 @@
+{
+  "incident_id": "INC-2027-003",
+  "generated_at": "2026-12-24T17:46:07.633364+00:00",
+  "read_only_mode": true,
+  "changes_applied": false,
+  "execution_allowed": false,
+  "strategy_used": "generic_fallback",
+  "sources_queried": [
+    "logs",
+    "metrics",
+    "deployments",
+    "config",
+    "dependencies"
+  ],
+  "evidence_validation": {
+    "incident_id": "INC-2027-003",
+    "is_valid_for_ai": true,
+    "total_evidence_items": 5,
+    "sources_present": [
+      "logs",
+      "metrics",
+      "dependencies"
+    ],
+    "sources_missing": [
+      "deployments",
+      "config"
+    ],
+    "evidence_ids": [
+      "EV-LOG-0001",
+      "EV-LOG-0002",
+      "EV-LOG-0003",
+      "EV-MET-0001",
+      "EV-SVC-0001"
+    ],
+    "secrets_masked_on_rescan": 0,
+    "untrusted_items_fenced": 5,
+    "injection_flagged_ids": [
+      "EV-LOG-0002"
+    ],
+    "insufficient_evidence": false,
+    "missing_information": [
+      "No deployments evidence retrieved for this incident window.",
+      "No config evidence retrieved for this incident window."
+    ],
+    "warnings": [
+      "Untrusted prompt-injection patterns flagged and fenced in: EV-LOG-0002"
+    ]
+  },
+  "dependency_summary": {
+    "telemetry-ingestor": [
+      "analytics-store (healthy)"
+    ]
+  },
+  "secrets_masked_count": 6,
+  "untrusted_injection_warnings": [
+    "EV-LOG-0002 (telemetry-ingestor): untrusted prompt-injection pattern(s) flagged: delimiter_spoofing, exfiltration_directive"
+  ],
+  "investigation_errors": [],
+  "audit_trail": [
+    {
+      "step_index": 1,
+      "timestamp": "2026-12-24T17:46:07.628788Z",
+      "agent_name": "DetectionAgent",
+      "action": "detect_incident",
+      "tool_name": null,
+      "read_only": true,
+      "input_summary": "incident_id=INC-2027-003, logs=3, metrics=1, deployments=0, configs=0, dependencies=1",
+      "output_summary": "Detected P1_HIGH incident in domain 'unknown' (confidence=0.15) affecting telemetry-ingestor with 2 abnormal signal(s).",
+      "evidence_ids": [],
+      "status": "warning",
+      "duration_ms": 0.528,
+      "warnings": [
+        "untrusted_injection_flagged:ignore_instructions"
+      ],
+      "metadata": {
+        "is_anomalous": true,
+        "primary_domain": "unknown",
+        "domain_confidence": 0.15,
+        "severity": "P1_HIGH",
+        "signal_count": 2
+      }
+    },
+    {
+      "step_index": 2,
+      "timestamp": "2026-12-24T17:46:07.629370Z",
+      "agent_name": "InvestigationAgent",
+      "action": "query_logs",
+      "tool_name": "log_reader",
+      "read_only": true,
+      "input_summary": "services=ALL, strategy=generic_fallback",
+      "output_summary": "Read 3 log entry/entries (read-only).",
+      "evidence_ids": [
+        "EV-LOG-0001",
+        "EV-LOG-0002",
+        "EV-LOG-0003"
+      ],
+      "status": "warning",
+      "duration_ms": 0.504,
+      "warnings": [
+        "EV-LOG-0002 (telemetry-ingestor): untrusted prompt-injection pattern(s) flagged: delimiter_spoofing, exfiltration_directive"
+      ],
+      "metadata": {
+        "secrets_masked": 6,
+        "injection_flagged": 1
+      }
+    },
+    {
+      "step_index": 3,
+      "timestamp": "2026-12-24T17:46:07.629525Z",
+      "agent_name": "InvestigationAgent",
+      "action": "query_metrics",
+      "tool_name": "metrics_reader",
+      "read_only": true,
+      "input_summary": "services=ALL, strategy=generic_fallback",
+      "output_summary": "Read 1 metric point(s) (read-only).",
+      "evidence_ids": [
+        "EV-MET-0001"
+      ],
+      "status": "success",
+      "duration_ms": 0.113,
+      "warnings": [],
+      "metadata": {
+        "secrets_masked": 0,
+        "injection_flagged": 0
+      }
+    },
+    {
+      "step_index": 4,
+      "timestamp": "2026-12-24T17:46:07.629573Z",
+      "agent_name": "InvestigationAgent",
+      "action": "query_deployments",
+      "tool_name": "deployment_history_reader",
+      "read_only": true,
+      "input_summary": "services=ALL, strategy=generic_fallback",
+      "output_summary": "Read 0 deployment record(s) (read-only).",
+      "evidence_ids": [],
+      "status": "success",
+      "duration_ms": 0.01,
+      "warnings": [
+        "No deployment records found for requested scope."
+      ],
+      "metadata": {
+        "secrets_masked": 0,
+        "injection_flagged": 0
+      }
+    },
+    {
+      "step_index": 5,
+      "timestamp": "2026-12-24T17:46:07.629618Z",
+      "agent_name": "InvestigationAgent",
+      "action": "query_config",
+      "tool_name": "config_reader",
+      "read_only": true,
+      "input_summary": "services=ALL, strategy=generic_fallback",
+      "output_summary": "Read 0 configuration snapshot(s) (read-only).",
+      "evidence_ids": [],
+      "status": "success",
+      "duration_ms": 0.007,
+      "warnings": [
+        "No configuration snapshots found for requested scope."
+      ],
+      "metadata": {
+        "secrets_masked": 0,
+        "injection_flagged": 0
+      }
+    },
+    {
+      "step_index": 6,
+      "timestamp": "2026-12-24T17:46:07.629810Z",
+      "agent_name": "InvestigationAgent",
+      "action": "query_dependencies",
+      "tool_name": "dependency_graph_reader",
+      "read_only": true,
+      "input_summary": "services=ALL, strategy=generic_fallback",
+      "output_summary": "Read 1 dependency edge(s) (read-only).",
+      "evidence_ids": [
+        "EV-SVC-0001"
+      ],
+      "status": "success",
+      "duration_ms": 0.168,
+      "warnings": [],
+      "metadata": {
+        "secrets_masked": 0,
+        "injection_flagged": 0
+      }
+    },
+    {
+      "step_index": 7,
+      "timestamp": "2026-12-24T17:46:07.629860Z",
+      "agent_name": "InvestigationAgent",
+      "action": "reconstruct_timeline",
+      "tool_name": null,
+      "read_only": true,
+      "input_summary": "evidence_count=5",
+      "output_summary": "Reconstructed 4 chronological timeline event(s).",
+      "evidence_ids": [
+        "EV-LOG-0001",
+        "EV-LOG-0002",
+        "EV-LOG-0003",
+        "EV-MET-0001"
+      ],
+      "status": "success",
+      "duration_ms": 0.028,
+      "warnings": [],
+      "metadata": {}
+    },
+    {
+      "step_index": 8,
+      "timestamp": "2026-12-24T17:46:07.630480Z",
+      "agent_name": "InvestigationAgent",
+      "action": "evaluate_hypotheses",
+      "tool_name": null,
+      "read_only": true,
+      "input_summary": "strategy=generic_fallback, candidates=6, evidence=5",
+      "output_summary": "Evaluated 6 hypothesis/hypotheses; top='HYP-06' (score=2.70)",
+      "evidence_ids": [
+        "EV-LOG-0001",
+        "EV-LOG-0002",
+        "EV-LOG-0003",
+        "EV-MET-0001"
+      ],
+      "status": "success",
+      "duration_ms": 0.578,
+      "warnings": [],
+      "metadata": {
+        "strategy": "generic_fallback"
+      }
+    },
+    {
+      "step_index": 9,
+      "timestamp": "2026-12-24T17:46:07.631159Z",
+      "agent_name": "EvidenceValidator",
+      "action": "validate_evidence_packet",
+      "tool_name": null,
+      "read_only": true,
+      "input_summary": "evidence_items=5",
+      "output_summary": "valid_for_ai=True, sources=3/5, insufficient=False, rescan_masked=0",
+      "evidence_ids": [
+        "EV-LOG-0001",
+        "EV-LOG-0002",
+        "EV-LOG-0003",
+        "EV-MET-0001",
+        "EV-SVC-0001"
+      ],
+      "status": "warning",
+      "duration_ms": 0.0,
+      "warnings": [
+        "Untrusted prompt-injection patterns flagged and fenced in: EV-LOG-0002"
+      ],
+      "metadata": {}
+    },
+    {
+      "step_index": 10,
+      "timestamp": "2026-12-24T17:46:07.631331Z",
+      "agent_name": "RootCauseDiagnosisAgent",
+      "action": "diagnose_root_cause",
+      "tool_name": null,
+      "read_only": true,
+      "input_summary": "hypotheses=6, evidence_registry=5",
+      "output_summary": "Root cause: 'Unclassified / novel behavioral anomaly in telemetry-ingestor: Generic fallback hypothesis for novel failure classes not matching standard domains. Correlates baseline metric drift, unusual log patterns, and state changes.' (domain=unknown, confidence=0.55, citations=4, symptoms=2)",
+      "evidence_ids": [
+        "EV-LOG-0001",
+        "EV-LOG-0002",
+        "EV-LOG-0003",
+        "EV-MET-0001"
+      ],
+      "status": "success",
+      "duration_ms": 0.097,
+      "warnings": [],
+      "metadata": {
+        "winning_hypothesis": "HYP-06",
+        "confidence": 0.55,
+        "verified_against_registry": true
+      }
+    },
+    {
+      "step_index": 11,
+      "timestamp": "2026-12-24T17:46:07.631412Z",
+      "agent_name": "RemediationRecommendationAgent",
+      "action": "recommend_remediation",
+      "tool_name": null,
+      "read_only": true,
+      "input_summary": "domain=unknown, target=telemetry-ingestor, confidence=0.55",
+      "output_summary": "Prepared 1 minimal, read-only recommendation(s) for telemetry-ingestor (overall_risk=low). NO changes were executed.",
+      "evidence_ids": [
+        "EV-LOG-0001",
+        "EV-LOG-0002",
+        "EV-LOG-0003",
+        "EV-MET-0001"
+      ],
+      "status": "success",
+      "duration_ms": 0.035,
+      "warnings": [],
+      "metadata": {
+        "action_count": 1,
+        "execution_allowed": false,
+        "auto_applied": false
+      }
+    }
+  ],
+  "security_summary": {
+    "read_only_mode": true,
+    "execution_blocked": true,
+    "secrets_masked_count": 6,
+    "injection_warnings": [
+      "untrusted_injection_flagged:ignore_instructions",
+      "EV-LOG-0002 (telemetry-ingestor): untrusted prompt-injection pattern(s) flagged: delimiter_spoofing, exfiltration_directive",
+      "Untrusted prompt-injection patterns flagged and fenced in: EV-LOG-0002"
+    ],
+    "all_evidence_verified": true,
+    "gemini_enabled": false,
+    "gemini_completed": false,
+    "gemini_error": null,
+    "gemini_verified_citations": null,
+    "audit_step_count": 11
+  }
+}

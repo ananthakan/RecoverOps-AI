@@ -1,0 +1,695 @@
+{
+  "package_version": "1.0",
+  "generated_at": "2026-12-24T17:46:04.466440Z",
+  "incident_metadata": {
+    "incident_id": "INC-DB-101",
+    "title": "Checkout API request timeouts and elevated HTTP 500 rate",
+    "description": "On-call alert fired for checkout-service returning 500 errors during peak evening traffic. Affected customers see delayed order confirmation.",
+    "reported_at": "2026-12-24T13:35:00+00:00",
+    "affected_services": [
+      "checkout-service",
+      "storefront-api"
+    ],
+    "generated_at": "2026-12-24T17:46:04.463308+00:00",
+    "analysis_engine": "deterministic_agents",
+    "extra": {}
+  },
+  "detection_results": {
+    "is_anomalous": true,
+    "summary": "Detected P0_CRITICAL incident in domain 'database' (confidence=0.51) affecting checkout-service, storefront-api with 10 abnormal signal(s).",
+    "signal_count": 10,
+    "signals": [
+      {
+        "signal_id": "SIG-001",
+        "service": "checkout-service",
+        "source": "metrics",
+        "signal_type": "db_pool_saturation",
+        "description": "DB connection pool saturation on checkout-service: 98.9%",
+        "observed_value": 98.9,
+        "threshold_value": 80.0,
+        "domain_hint": "database",
+        "severity_hint": "P0_CRITICAL",
+        "timestamp": "2026-12-24T13:22:00Z"
+      },
+      {
+        "signal_id": "SIG-002",
+        "service": "checkout-service",
+        "source": "metrics",
+        "signal_type": "error_rate_spike",
+        "description": "Elevated error rate on checkout-service: 24.00%",
+        "observed_value": 0.24,
+        "threshold_value": 0.02,
+        "domain_hint": "unknown",
+        "severity_hint": "P0_CRITICAL",
+        "timestamp": "2026-12-24T13:22:00Z"
+      },
+      {
+        "signal_id": "SIG-003",
+        "service": "checkout-service",
+        "source": "metrics",
+        "signal_type": "latency_spike",
+        "description": "High latency on checkout-service (latency_p95_ms=4120.0ms)",
+        "observed_value": 4120.0,
+        "threshold_value": 500.0,
+        "domain_hint": "unknown",
+        "severity_hint": "P0_CRITICAL",
+        "timestamp": "2026-12-24T13:22:00Z"
+      },
+      {
+        "signal_id": "SIG-004",
+        "service": "storefront-api",
+        "source": "metrics",
+        "signal_type": "error_rate_spike",
+        "description": "Elevated error rate on storefront-api: 17.00%",
+        "observed_value": 0.17,
+        "threshold_value": 0.02,
+        "domain_hint": "unknown",
+        "severity_hint": "P0_CRITICAL",
+        "timestamp": "2026-12-24T13:22:00Z"
+      },
+      {
+        "signal_id": "SIG-005",
+        "service": "checkout-service",
+        "source": "logs",
+        "signal_type": "log_error_burst",
+        "description": "3 ERROR/CRITICAL log(s) observed in checkout-service.",
+        "observed_value": 3.0,
+        "threshold_value": 3.0,
+        "domain_hint": "database",
+        "severity_hint": "P1_HIGH",
+        "timestamp": "2026-12-24T13:16:05Z"
+      },
+      {
+        "signal_id": "SIG-006",
+        "service": "checkout-service",
+        "source": "logs",
+        "signal_type": "log_keyword_database",
+        "description": "Detected 3 log indicator(s) matching 'database' domain in checkout-service.",
+        "observed_value": 3.0,
+        "threshold_value": null,
+        "domain_hint": "database",
+        "severity_hint": "P1_HIGH",
+        "timestamp": "2026-12-24T13:16:05Z"
+      },
+      {
+        "signal_id": "SIG-007",
+        "service": "storefront-api",
+        "source": "logs",
+        "signal_type": "log_error_detected",
+        "description": "1 ERROR/CRITICAL log(s) observed in storefront-api.",
+        "observed_value": 1.0,
+        "threshold_value": 3.0,
+        "domain_hint": "dependency",
+        "severity_hint": "P3_LOW",
+        "timestamp": "2026-12-24T13:18:10Z"
+      },
+      {
+        "signal_id": "SIG-008",
+        "service": "storefront-api",
+        "source": "logs",
+        "signal_type": "log_keyword_dependency",
+        "description": "Detected 1 log indicator(s) matching 'dependency' domain in storefront-api.",
+        "observed_value": 1.0,
+        "threshold_value": null,
+        "domain_hint": "dependency",
+        "severity_hint": "P3_LOW",
+        "timestamp": "2026-12-24T13:18:10Z"
+      },
+      {
+        "signal_id": "SIG-009",
+        "service": "checkout-service",
+        "source": "config",
+        "signal_type": "recent_config_change",
+        "description": "Configuration changed on checkout-service (CFG-REV-718): db_pool_max_connections",
+        "observed_value": null,
+        "threshold_value": null,
+        "domain_hint": "configuration",
+        "severity_hint": "P3_LOW",
+        "timestamp": "2026-12-24T13:09:30Z"
+      },
+      {
+        "signal_id": "SIG-010",
+        "service": "storefront-api",
+        "source": "dependencies",
+        "signal_type": "degraded_dependency",
+        "description": "Dependency storefront-api -> checkout-service is degraded (critical=True).",
+        "observed_value": null,
+        "threshold_value": null,
+        "domain_hint": "dependency",
+        "severity_hint": "P1_HIGH",
+        "timestamp": "2026-12-24T13:35:00Z"
+      }
+    ],
+    "security_flags": []
+  },
+  "failure_classification": {
+    "primary_domain": "database",
+    "secondary_domains": [
+      "dependency",
+      "configuration"
+    ],
+    "domain_confidence": 0.505,
+    "diagnosed_domain": "configuration",
+    "investigation_strategy": "domain_targeted"
+  },
+  "severity": "P0_CRITICAL",
+  "investigation_hypotheses": [
+    {
+      "hypothesis_id": "HYP-01",
+      "title": "Recent configuration change degraded checkout-service",
+      "category": "configuration",
+      "suspected_service": "checkout-service",
+      "score": 4.2,
+      "is_generic_fallback": false,
+      "supporting_evidence_ids": [
+        "EV-CFG-0001",
+        "EV-LOG-0002",
+        "EV-LOG-0003",
+        "EV-LOG-0004",
+        "EV-LOG-0006",
+        "EV-MET-0001"
+      ],
+      "contradicting_evidence_ids": [],
+      "description": "A recent configuration modification (e.g., pool size, timeout, endpoint, or feature flag) altered service behavior and triggered downstream errors."
+    },
+    {
+      "hypothesis_id": "HYP-03",
+      "title": "Database saturation or connection pool exhaustion on checkout-service",
+      "category": "database",
+      "suspected_service": "checkout-service",
+      "score": 3.155,
+      "is_generic_fallback": false,
+      "supporting_evidence_ids": [
+        "EV-LOG-0003",
+        "EV-LOG-0004",
+        "EV-LOG-0006",
+        "EV-MET-0001"
+      ],
+      "contradicting_evidence_ids": [
+        "EV-SVC-0002"
+      ],
+      "description": "Database connections, locks, or slow queries saturated capacity causing timeouts and errors."
+    },
+    {
+      "hypothesis_id": "HYP-02",
+      "title": "Recent deployment introduced regression in storefront-web",
+      "category": "deployment",
+      "suspected_service": "storefront-web",
+      "score": 0.72,
+      "is_generic_fallback": false,
+      "supporting_evidence_ids": [
+        "EV-DEP-0001"
+      ],
+      "contradicting_evidence_ids": [],
+      "description": "A recent code or container deployment introduced a bug, memory leak, or incompatible behavior."
+    },
+    {
+      "hypothesis_id": "HYP-05",
+      "title": "Upstream or downstream dependency degradation (checkout-service)",
+      "category": "dependency",
+      "suspected_service": "checkout-service",
+      "score": 0.48,
+      "is_generic_fallback": false,
+      "supporting_evidence_ids": [
+        "EV-SVC-0001"
+      ],
+      "contradicting_evidence_ids": [
+        "EV-SVC-0002",
+        "EV-SVC-0003"
+      ],
+      "description": "A critical dependency became slow, unavailable, or unhealthy, cascading failures to callers."
+    },
+    {
+      "hypothesis_id": "HYP-04",
+      "title": "Compute resource exhaustion (memory/CPU/disk) on checkout-service",
+      "category": "compute_resource",
+      "suspected_service": "checkout-service",
+      "score": 0.0,
+      "is_generic_fallback": false,
+      "supporting_evidence_ids": [],
+      "contradicting_evidence_ids": [
+        "EV-MET-0004"
+      ],
+      "description": "Memory leak, CPU throttling, or disk saturation degraded service stability or caused crashes."
+    }
+  ],
+  "evidence_references": {
+    "total_items": 16,
+    "sources_present": [
+      "logs",
+      "metrics",
+      "deployments",
+      "config",
+      "dependencies"
+    ],
+    "sources_missing": [],
+    "cited_evidence_ids": [
+      "EV-CFG-0001",
+      "EV-LOG-0002",
+      "EV-LOG-0003",
+      "EV-LOG-0004",
+      "EV-LOG-0006",
+      "EV-MET-0001"
+    ],
+    "blocked_fake_citations": [],
+    "verified_against_registry": true,
+    "items": [
+      {
+        "evidence_id": "EV-LOG-0001",
+        "source": "logs",
+        "timestamp": "2026-12-24T13:10:00+00:00",
+        "service": "checkout-service",
+        "summary": "INFO log in checkout-service: Reloaded runtime settings revision cfg-rev-718",
+        "untrusted_data": true,
+        "secrets_masked": false,
+        "injection_detected": false
+      },
+      {
+        "evidence_id": "EV-LOG-0002",
+        "source": "logs",
+        "timestamp": "2026-12-24T13:14:22+00:00",
+        "service": "checkout-service",
+        "summary": "WARNING log in checkout-service: db_pool acquire latency reached 1120ms; active=6/6 idle=0 waiting=19",
+        "untrusted_data": true,
+        "secrets_masked": false,
+        "injection_detected": false
+      },
+      {
+        "evidence_id": "EV-LOG-0003",
+        "source": "logs",
+        "timestamp": "2026-12-24T13:16:05+00:00",
+        "service": "checkout-service",
+        "summary": "ERROR log in checkout-service: Database connection pool exhausted: query timeout after 5000ms waiting for postgres slot",
+        "untrusted_data": true,
+        "secrets_masked": true,
+        "injection_detected": false
+      },
+      {
+        "evidence_id": "EV-LOG-0004",
+        "source": "logs",
+        "timestamp": "2026-12-24T13:17:41+00:00",
+        "service": "checkout-service",
+        "summary": "ERROR log in checkout-service: Too many connections queued on db_pool; aborting order transaction",
+        "untrusted_data": true,
+        "secrets_masked": false,
+        "injection_detected": false
+      },
+      {
+        "evidence_id": "EV-LOG-0005",
+        "source": "logs",
+        "timestamp": "2026-12-24T13:18:10+00:00",
+        "service": "storefront-api",
+        "summary": "ERROR log in storefront-api: HTTP 500 Internal Server Error calling checkout-service /v2/checkout: upstream timeout",
+        "untrusted_data": true,
+        "secrets_masked": false,
+        "injection_detected": false
+      },
+      {
+        "evidence_id": "EV-LOG-0006",
+        "source": "logs",
+        "timestamp": "2026-12-24T13:21:00+00:00",
+        "service": "checkout-service",
+        "summary": "CRITICAL log in checkout-service: Database pool exhausted across all 12 workers; checkout throughput dropped sharply",
+        "untrusted_data": true,
+        "secrets_masked": false,
+        "injection_detected": false
+      },
+      {
+        "evidence_id": "EV-MET-0001",
+        "source": "metrics",
+        "timestamp": "2026-12-24T13:22:00+00:00",
+        "service": "checkout-service",
+        "summary": "checkout-service db_conn_pool_utilization_pct=98.9% (baseline=44.0%)",
+        "untrusted_data": true,
+        "secrets_masked": false,
+        "injection_detected": false
+      },
+      {
+        "evidence_id": "EV-MET-0002",
+        "source": "metrics",
+        "timestamp": "2026-12-24T13:22:00+00:00",
+        "service": "checkout-service",
+        "summary": "checkout-service error_rate=0.24ratio (baseline=0.005ratio)",
+        "untrusted_data": true,
+        "secrets_masked": false,
+        "injection_detected": false
+      },
+      {
+        "evidence_id": "EV-MET-0003",
+        "source": "metrics",
+        "timestamp": "2026-12-24T13:22:00+00:00",
+        "service": "checkout-service",
+        "summary": "checkout-service latency_p95_ms=4120.0ms (baseline=195.0ms)",
+        "untrusted_data": true,
+        "secrets_masked": false,
+        "injection_detected": false
+      },
+      {
+        "evidence_id": "EV-MET-0004",
+        "source": "metrics",
+        "timestamp": "2026-12-24T13:22:00+00:00",
+        "service": "checkout-service",
+        "summary": "checkout-service cpu_utilization_pct=34.2% (baseline=31.0%)",
+        "untrusted_data": true,
+        "secrets_masked": false,
+        "injection_detected": false
+      },
+      {
+        "evidence_id": "EV-MET-0005",
+        "source": "metrics",
+        "timestamp": "2026-12-24T13:22:00+00:00",
+        "service": "storefront-api",
+        "summary": "storefront-api error_rate=0.17ratio (baseline=0.004ratio)",
+        "untrusted_data": true,
+        "secrets_masked": false,
+        "injection_detected": false
+      },
+      {
+        "evidence_id": "EV-DEP-0001",
+        "source": "deployments",
+        "timestamp": "2026-12-24T06:00:00+00:00",
+        "service": "storefront-web",
+        "summary": "Deploy storefront-web v4.1.1 -> v4.1.2 (succeeded): Updated footer copyright text and CSS spacing",
+        "untrusted_data": true,
+        "secrets_masked": false,
+        "injection_detected": false
+      },
+      {
+        "evidence_id": "EV-CFG-0001",
+        "source": "config",
+        "timestamp": "2026-12-24T13:09:30+00:00",
+        "service": "checkout-service",
+        "summary": "Config change on checkout-service (CFG-REV-718): db_pool_max_connections: 60 -> 6",
+        "untrusted_data": true,
+        "secrets_masked": false,
+        "injection_detected": false
+      },
+      {
+        "evidence_id": "EV-SVC-0001",
+        "source": "dependencies",
+        "timestamp": "2026-12-24T13:35:00+00:00",
+        "service": "storefront-api",
+        "summary": "Dependency storefront-api -> checkout-service (http, status=degraded)",
+        "untrusted_data": true,
+        "secrets_masked": false,
+        "injection_detected": false
+      },
+      {
+        "evidence_id": "EV-SVC-0002",
+        "source": "dependencies",
+        "timestamp": "2026-12-24T13:35:00+00:00",
+        "service": "checkout-service",
+        "summary": "Dependency checkout-service -> checkout-postgres (database, status=healthy)",
+        "untrusted_data": true,
+        "secrets_masked": false,
+        "injection_detected": false
+      },
+      {
+        "evidence_id": "EV-SVC-0003",
+        "source": "dependencies",
+        "timestamp": "2026-12-24T13:35:00+00:00",
+        "service": "checkout-service",
+        "summary": "Dependency checkout-service -> inventory-service (rpc, status=healthy)",
+        "untrusted_data": true,
+        "secrets_masked": false,
+        "injection_detected": false
+      }
+    ]
+  },
+  "timeline": [
+    {
+      "timestamp": "2026-12-24T06:00:00Z",
+      "service": "storefront-web",
+      "event_type": "deployment",
+      "description": "Deploy storefront-web v4.1.1 -> v4.1.2 (succeeded): Updated footer copyright text and CSS spacing",
+      "evidence_ids": [
+        "EV-DEP-0001"
+      ],
+      "is_change_event": true,
+      "is_error_event": false
+    },
+    {
+      "timestamp": "2026-12-24T13:09:30Z",
+      "service": "checkout-service",
+      "event_type": "config_change",
+      "description": "Config change on checkout-service (CFG-REV-718): db_pool_max_connections: 60 -> 6",
+      "evidence_ids": [
+        "EV-CFG-0001"
+      ],
+      "is_change_event": true,
+      "is_error_event": false
+    },
+    {
+      "timestamp": "2026-12-24T13:14:22Z",
+      "service": "checkout-service",
+      "event_type": "log_warning",
+      "description": "WARNING log in checkout-service: db_pool acquire latency reached 1120ms; active=6/6 idle=0 waiting=19",
+      "evidence_ids": [
+        "EV-LOG-0002"
+      ],
+      "is_change_event": false,
+      "is_error_event": false
+    },
+    {
+      "timestamp": "2026-12-24T13:16:05Z",
+      "service": "checkout-service",
+      "event_type": "log_error",
+      "description": "ERROR log in checkout-service: Database connection pool exhausted: query timeout after 5000ms waiting for postgres slot",
+      "evidence_ids": [
+        "EV-LOG-0003"
+      ],
+      "is_change_event": false,
+      "is_error_event": true
+    },
+    {
+      "timestamp": "2026-12-24T13:17:41Z",
+      "service": "checkout-service",
+      "event_type": "log_error",
+      "description": "ERROR log in checkout-service: Too many connections queued on db_pool; aborting order transaction",
+      "evidence_ids": [
+        "EV-LOG-0004"
+      ],
+      "is_change_event": false,
+      "is_error_event": true
+    },
+    {
+      "timestamp": "2026-12-24T13:18:10Z",
+      "service": "storefront-api",
+      "event_type": "log_error",
+      "description": "ERROR log in storefront-api: HTTP 500 Internal Server Error calling checkout-service /v2/checkout: upstream timeout",
+      "evidence_ids": [
+        "EV-LOG-0005"
+      ],
+      "is_change_event": false,
+      "is_error_event": true
+    },
+    {
+      "timestamp": "2026-12-24T13:21:00Z",
+      "service": "checkout-service",
+      "event_type": "log_critical",
+      "description": "CRITICAL log in checkout-service: Database pool exhausted across all 12 workers; checkout throughput dropped sharply",
+      "evidence_ids": [
+        "EV-LOG-0006"
+      ],
+      "is_change_event": false,
+      "is_error_event": true
+    },
+    {
+      "timestamp": "2026-12-24T13:22:00Z",
+      "service": "checkout-service",
+      "event_type": "metric_anomaly",
+      "description": "checkout-service db_conn_pool_utilization_pct=98.9% (baseline=44.0%)",
+      "evidence_ids": [
+        "EV-MET-0001"
+      ],
+      "is_change_event": false,
+      "is_error_event": true
+    },
+    {
+      "timestamp": "2026-12-24T13:22:00Z",
+      "service": "checkout-service",
+      "event_type": "metric_anomaly",
+      "description": "checkout-service error_rate=0.24ratio (baseline=0.005ratio)",
+      "evidence_ids": [
+        "EV-MET-0002"
+      ],
+      "is_change_event": false,
+      "is_error_event": true
+    },
+    {
+      "timestamp": "2026-12-24T13:22:00Z",
+      "service": "checkout-service",
+      "event_type": "metric_anomaly",
+      "description": "checkout-service latency_p95_ms=4120.0ms (baseline=195.0ms)",
+      "evidence_ids": [
+        "EV-MET-0003"
+      ],
+      "is_change_event": false,
+      "is_error_event": true
+    },
+    {
+      "timestamp": "2026-12-24T13:22:00Z",
+      "service": "storefront-api",
+      "event_type": "metric_anomaly",
+      "description": "storefront-api error_rate=0.17ratio (baseline=0.004ratio)",
+      "evidence_ids": [
+        "EV-MET-0005"
+      ],
+      "is_change_event": false,
+      "is_error_event": true
+    },
+    {
+      "timestamp": "2026-12-24T13:35:00Z",
+      "service": "storefront-api",
+      "event_type": "dependency_degraded",
+      "description": "Dependency storefront-api -> checkout-service (http, status=degraded)",
+      "evidence_ids": [
+        "EV-SVC-0001"
+      ],
+      "is_change_event": false,
+      "is_error_event": true
+    }
+  ],
+  "root_cause": {
+    "summary": "Recent configuration change degraded checkout-service — triggered by: Config change on checkout-service (CFG-REV-718): db_pool_max_connections: 60 -> 6",
+    "service": "checkout-service",
+    "domain": "configuration",
+    "evidence_ids": [
+      "EV-CFG-0001",
+      "EV-LOG-0002",
+      "EV-LOG-0003",
+      "EV-LOG-0004",
+      "EV-LOG-0006",
+      "EV-MET-0001"
+    ],
+    "confidence_rationale": "supporting=0.60 (6 items) + diversity=0.18 (3 sources) + temporal=0.12 + completeness=0.08 (5/5 sources) - contradicting=0.00 (0 items) = 0.95",
+    "insufficient_evidence": false,
+    "is_inconclusive": false,
+    "missing_information": []
+  },
+  "confidence_score": 0.95,
+  "confidence_pct": 95.0,
+  "causal_chain": [
+    {
+      "step": 1,
+      "from_event": "Config change on checkout-service (CFG-REV-718): db_pool_max_connections: 60 -> 6",
+      "to_event": "checkout-service db_conn_pool_utilization_pct=98.9% (baseline=44.0%)",
+      "mechanism": "Change event altered runtime configuration or code path immediately before anomaly onset.",
+      "evidence_ids": [
+        "EV-CFG-0001"
+      ]
+    },
+    {
+      "step": 2,
+      "from_event": "checkout-service db_conn_pool_utilization_pct=98.9% (baseline=44.0%)",
+      "to_event": "WARNING log in checkout-service: db_pool acquire latency reached 1120ms; active=6/6 idle=0 waiting=19",
+      "mechanism": "Capacity exhaustion or dependency failure propagated errors to dependent callers.",
+      "evidence_ids": [
+        "EV-MET-0001"
+      ]
+    },
+    {
+      "step": 3,
+      "from_event": "Internal failure in checkout-service",
+      "to_event": "Observed effect: ERROR log in checkout-service: Database connection pool exhausted: query timeout after 5000ms waiting for postgres slot",
+      "mechanism": "User-facing or downstream requests failed, manifesting as observed incident symptoms.",
+      "evidence_ids": [
+        "EV-LOG-0002",
+        "EV-LOG-0003"
+      ]
+    }
+  ],
+  "remediation_recommendation": [
+    {
+      "action_id": "REM-01",
+      "title": "Revert only the offending configuration key(s) on checkout-service",
+      "target_service": "checkout-service",
+      "description": "Restore the specific changed configuration parameter(s) to their last known good value without altering unrelated settings or code versions.",
+      "minimal_change_rationale": "Targeted key-level revert isolates the regression with minimal blast radius.",
+      "risk_level": "low",
+      "risks": [
+        "Brief connection reset or config reload jitter.",
+        "May re-expose the original reason the config change was attempted (review ticket first)."
+      ],
+      "expected_impact": "Restores previous stable operating threshold and clears cascading errors.",
+      "prerequisites": [
+        "Confirm last-known-good configuration diff in version control.",
+        "Obtain change-owner or on-call lead approval."
+      ],
+      "manual_command_hint": "# Operator review only: revert modified config key in checkout-service config store (staged rollout)",
+      "evidence_ids": [
+        "EV-CFG-0001",
+        "EV-LOG-0002",
+        "EV-LOG-0003",
+        "EV-LOG-0004",
+        "EV-LOG-0006"
+      ],
+      "requires_human_approval": true,
+      "executable": false
+    }
+  ],
+  "risks": {
+    "overall_risk": "low",
+    "action_risks": [
+      {
+        "action_id": "REM-01",
+        "risk_level": "low",
+        "risks": [
+          "Brief connection reset or config reload jitter.",
+          "May re-expose the original reason the config change was attempted (review ticket first)."
+        ]
+      }
+    ],
+    "safety_warnings": []
+  },
+  "impact": {
+    "blast_radius": "Primary service 'checkout-service' plus upstream caller(s): storefront-api. Total impacted services observed: 2.",
+    "affected_services": [
+      "checkout-service",
+      "storefront-api"
+    ],
+    "expected_impact": [
+      "Restores previous stable operating threshold and clears cascading errors."
+    ]
+  },
+  "validation_plan": [
+    {
+      "step": 1,
+      "check": "Verify checkout-service loaded the reverted configuration value.",
+      "expected_outcome": "Active runtime config matches last-known-good value.",
+      "signal_to_monitor": "config_checksum / startup_config_log"
+    },
+    {
+      "step": 2,
+      "check": "Monitor primary error rate and latency for 10 minutes.",
+      "expected_outcome": "Error rate returns below 2% and p95 latency returns near baseline.",
+      "signal_to_monitor": "error_rate, latency_p95_ms"
+    },
+    {
+      "step": 3,
+      "check": "Confirm downstream symptoms subside across dependent services.",
+      "expected_outcome": "No new timeout/5xx bursts.",
+      "signal_to_monitor": "downstream_error_rate"
+    }
+  ],
+  "rollback_plan": [
+    {
+      "step": 1,
+      "trigger_condition": "Error rate worsens or new startup errors appear within 5 minutes.",
+      "action": "Re-apply the snapshot captured immediately before the revert on checkout-service and freeze further changes.",
+      "verification": "Confirm service health check passes and escalate to incident commander."
+    }
+  ],
+  "human_approval_status": "PENDING",
+  "human_approval_details": {
+    "status": "PENDING",
+    "reviewer": "",
+    "notes": "",
+    "decided_at": null,
+    "requires_human_approval": true,
+    "auto_executed": false
+  },
+  "changes_applied": false,
+  "execution_allowed": false,
+  "read_only_mode": true
+}

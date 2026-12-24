@@ -1,0 +1,145 @@
+{
+  "incident_id": "INC-AUTH-104",
+  "title": "Sudden spike in 401 Unauthorized and 403 Forbidden across user APIs",
+  "description": "Authenticated mobile and web clients began receiving 401 Unauthorized errors immediately after routine key rotation activity.",
+  "environment": "production",
+  "reported_at": "2026-12-24T17:40:00Z",
+  "affected_services": ["auth-gateway", "profile-service"],
+  "metadata": {
+    "region": "us-east-1",
+    "cluster": "prod-auth-01",
+    "alert_source": "kong-api-analytics",
+    "ticket_id": "OPS-4455",
+    "on_call_team": "identity-platform"
+  },
+  "logs": [
+    {
+      "timestamp": "2026-12-24T17:20:00Z",
+      "service": "auth-gateway",
+      "level": "INFO",
+      "message": "Loaded active signing key alias kid=jwt-2026-q4-rotated",
+      "attributes": {"api_key": "AKIAIOSFODNN7EXAMPLE"}
+    },
+    {
+      "timestamp": "2026-12-24T17:21:18Z",
+      "service": "auth-gateway",
+      "level": "ERROR",
+      "message": "401 Unauthorized: JWT signature mismatch while validating Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJ1c2VyXzQyIn0.FakeSigTokenValue1234567890",
+      "attributes": {"status_code": 401, "client_secret": "SuperHiddenClientSecret77!"}
+    },
+    {
+      "timestamp": "2026-12-24T17:22:05Z",
+      "service": "auth-gateway",
+      "level": "ERROR",
+      "message": "401 Unauthorized: invalid token signature for session issuer=identity-core",
+      "attributes": {"status_code": 401, "token": "ghp_FakeGitHubToken1234567890abcdefgh"}
+    },
+    {
+      "timestamp": "2026-12-24T17:23:30Z",
+      "service": "profile-service",
+      "level": "ERROR",
+      "message": "403 Forbidden: access denied due to unverified jwt token claims from auth-gateway",
+      "attributes": {"status_code": 403}
+    },
+    {
+      "timestamp": "2026-12-24T17:25:00Z",
+      "service": "auth-gateway",
+      "level": "CRITICAL",
+      "message": "Authentication failure rate exceeded 35%; jwt verification failing for existing active tokens",
+      "attributes": {"status_code": 401}
+    }
+  ],
+  "metrics": [
+    {
+      "timestamp": "2026-12-24T17:26:00Z",
+      "service": "auth-gateway",
+      "name": "error_rate",
+      "value": 0.36,
+      "unit": "ratio",
+      "baseline": 0.008,
+      "tags": {"http_status": "401"}
+    },
+    {
+      "timestamp": "2026-12-24T17:26:00Z",
+      "service": "profile-service",
+      "name": "error_rate",
+      "value": 0.21,
+      "unit": "ratio",
+      "baseline": 0.004,
+      "tags": {"http_status": "403"}
+    },
+    {
+      "timestamp": "2026-12-24T17:26:00Z",
+      "service": "auth-gateway",
+      "name": "cpu_utilization_pct",
+      "value": 29.0,
+      "unit": "%",
+      "baseline": 27.0
+    },
+    {
+      "timestamp": "2026-12-24T17:26:00Z",
+      "service": "auth-gateway",
+      "name": "latency_p95_ms",
+      "value": 140.0,
+      "unit": "ms",
+      "baseline": 120.0
+    }
+  ],
+  "deployments": [
+    {
+      "deployment_id": "DEP-3080",
+      "timestamp": "2026-12-23T22:00:00Z",
+      "service": "auth-gateway",
+      "version": "v2.9.0",
+      "previous_version": "v2.8.8",
+      "deployer": "security-bot",
+      "status": "succeeded",
+      "summary": "Updated JWKS polling interval to 300s",
+      "changed_files": ["auth/jwks_loader.py"]
+    }
+  ],
+  "configs": [
+    {
+      "config_id": "CFG-AUTH-551",
+      "timestamp": "2026-12-24T17:19:00Z",
+      "service": "auth-gateway",
+      "environment": "production",
+      "values": {
+        "jwt_active_key_id": "jwt-2026-q4-rotated",
+        "jwt_accept_previous_key": "false",
+        "api_secret": "sk-FAKEOPENAIKEY1234567890abcdef"
+      },
+      "changes": [
+        {
+          "key": "jwt_active_key_id",
+          "old_value": "jwt-2026-q3",
+          "new_value": "jwt-2026-q4-rotated"
+        },
+        {
+          "key": "jwt_accept_previous_key",
+          "old_value": "true",
+          "new_value": "false"
+        }
+      ],
+      "notes": "Key rotation window scheduled without dual-key grace period"
+    }
+  ],
+  "dependencies": [
+    {
+      "source_service": "profile-service",
+      "target_service": "auth-gateway",
+      "dependency_type": "http",
+      "critical": true,
+      "status": "healthy",
+      "notes": "Transport healthy; rejecting tokens at app layer"
+    },
+    {
+      "source_service": "auth-gateway",
+      "target_service": "identity-redis",
+      "dependency_type": "cache",
+      "critical": true,
+      "status": "healthy",
+      "notes": "Redis hit ratio 98.2%"
+    }
+  ]
+}

@@ -1,0 +1,164 @@
+{
+  "incident_id": "INC-DB-101",
+  "title": "Checkout API request timeouts and elevated HTTP 500 rate",
+  "description": "On-call alert fired for checkout-service returning 500 errors during peak evening traffic. Affected customers see delayed order confirmation.",
+  "environment": "production",
+  "reported_at": "2026-12-24T13:35:00Z",
+  "affected_services": ["checkout-service", "storefront-api"],
+  "metadata": {
+    "region": "ap-south-1",
+    "cluster": "prod-eks-01",
+    "alert_source": "prometheus-alertmanager",
+    "ticket_id": "OPS-4410",
+    "on_call_team": "commerce-platform"
+  },
+  "logs": [
+    {
+      "timestamp": "2026-12-24T13:10:00Z",
+      "service": "checkout-service",
+      "level": "INFO",
+      "message": "Reloaded runtime settings revision cfg-rev-718",
+      "attributes": {"revision": "cfg-rev-718", "workers": 12}
+    },
+    {
+      "timestamp": "2026-12-24T13:14:22Z",
+      "service": "checkout-service",
+      "level": "WARNING",
+      "message": "db_pool acquire latency reached 1120ms; active=6/6 idle=0 waiting=19",
+      "attributes": {"pool_name": "primary-write", "waiting": 19}
+    },
+    {
+      "timestamp": "2026-12-24T13:16:05Z",
+      "service": "checkout-service",
+      "level": "ERROR",
+      "message": "Database connection pool exhausted: query timeout after 5000ms waiting for postgres slot",
+      "attributes": {"error_code": "SQL_POOL_WAIT_TIMEOUT", "dsn": "postgres://checkout_svc:FakeDbPass2027!@pg-primary.internal:5432/checkout"}
+    },
+    {
+      "timestamp": "2026-12-24T13:17:41Z",
+      "service": "checkout-service",
+      "level": "ERROR",
+      "message": "Too many connections queued on db_pool; aborting order transaction",
+      "attributes": {"error_code": "SQL_POOL_WAIT_TIMEOUT"}
+    },
+    {
+      "timestamp": "2026-12-24T13:18:10Z",
+      "service": "storefront-api",
+      "level": "ERROR",
+      "message": "HTTP 500 Internal Server Error calling checkout-service /v2/checkout: upstream timeout",
+      "attributes": {"status_code": 500, "route": "/v2/checkout"}
+    },
+    {
+      "timestamp": "2026-12-24T13:21:00Z",
+      "service": "checkout-service",
+      "level": "CRITICAL",
+      "message": "Database pool exhausted across all 12 workers; checkout throughput dropped sharply",
+      "attributes": {"error_rate_window": "5m"}
+    }
+  ],
+  "metrics": [
+    {
+      "timestamp": "2026-12-24T13:22:00Z",
+      "service": "checkout-service",
+      "name": "db_conn_pool_utilization_pct",
+      "value": 98.9,
+      "unit": "%",
+      "baseline": 44.0,
+      "tags": {"pool": "primary-write"}
+    },
+    {
+      "timestamp": "2026-12-24T13:22:00Z",
+      "service": "checkout-service",
+      "name": "error_rate",
+      "value": 0.24,
+      "unit": "ratio",
+      "baseline": 0.005,
+      "tags": {"endpoint": "/v2/checkout"}
+    },
+    {
+      "timestamp": "2026-12-24T13:22:00Z",
+      "service": "checkout-service",
+      "name": "latency_p95_ms",
+      "value": 4120.0,
+      "unit": "ms",
+      "baseline": 195.0,
+      "tags": {"endpoint": "/v2/checkout"}
+    },
+    {
+      "timestamp": "2026-12-24T13:22:00Z",
+      "service": "checkout-service",
+      "name": "cpu_utilization_pct",
+      "value": 34.2,
+      "unit": "%",
+      "baseline": 31.0
+    },
+    {
+      "timestamp": "2026-12-24T13:22:00Z",
+      "service": "storefront-api",
+      "name": "error_rate",
+      "value": 0.17,
+      "unit": "ratio",
+      "baseline": 0.004
+    }
+  ],
+  "deployments": [
+    {
+      "deployment_id": "DEP-3009",
+      "timestamp": "2026-12-24T06:00:00Z",
+      "service": "storefront-web",
+      "version": "v4.1.2",
+      "previous_version": "v4.1.1",
+      "deployer": "ci-pipeline",
+      "status": "succeeded",
+      "summary": "Updated footer copyright text and CSS spacing",
+      "changed_files": ["web/components/Footer.tsx", "web/styles/theme.css"]
+    }
+  ],
+  "configs": [
+    {
+      "config_id": "CFG-REV-718",
+      "timestamp": "2026-12-24T13:09:30Z",
+      "service": "checkout-service",
+      "environment": "production",
+      "values": {
+        "db_pool_max_connections": "6",
+        "db_pool_acquire_timeout_ms": "5000",
+        "request_retry_limit": "2"
+      },
+      "changes": [
+        {
+          "key": "db_pool_max_connections",
+          "old_value": "60",
+          "new_value": "6"
+        }
+      ],
+      "notes": "Applied during manual YAML cleanup PR #891"
+    }
+  ],
+  "dependencies": [
+    {
+      "source_service": "storefront-api",
+      "target_service": "checkout-service",
+      "dependency_type": "http",
+      "critical": true,
+      "status": "degraded",
+      "notes": "Timeouts observed on synchronous checkout calls"
+    },
+    {
+      "source_service": "checkout-service",
+      "target_service": "checkout-postgres",
+      "dependency_type": "database",
+      "critical": true,
+      "status": "healthy",
+      "notes": "Host CPU at 21%, disk latency nominal, replication lag 0.2s"
+    },
+    {
+      "source_service": "checkout-service",
+      "target_service": "inventory-service",
+      "dependency_type": "rpc",
+      "critical": true,
+      "status": "healthy",
+      "notes": "Normal p95 latency 38ms"
+    }
+  ]
+}
