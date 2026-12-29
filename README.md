@@ -77,5 +77,5 @@ Approval Dashboard           (dashboard.py: Streamlit human review, NO auto-exec
 
 - **Design Document & Usage Declaration:** [DESIGN.md](DESIGN.md)
 - **Approval Packages & Reasoning Traces:** [submission/](submission/) and [output/approval_packages/](output/approval_packages/) (`approval_package.json`, `human_readable_report.md`, `investigation_trace.json`)
-- **Presentation:** [submission/RecoverOps-AI_Level2.pptx](submission/RecoverOps-AI_Level2.pptx)
+- **Presentation:** [submission/RecoverOps-AI_Level2_Redesigned.pptx](submission/RecoverOps-AI_Level2_Redesigned.pptx) (10-slide Dark DevOps deck exported from Google Slides) · [submission/RecoverOps-AI_Level2.pptx](submission/RecoverOps-AI_Level2.pptx)
 - **Demo Video (1080p, English voiceover & captions):** [submission/RecoverOps-AI_Demo.mp4](submission/RecoverOps-AI_Demo.mp4)
