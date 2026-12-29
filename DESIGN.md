@@ -4,7 +4,7 @@
 A read-only incident intelligence agent that finds the likely root cause of an incident and recommends a fix for a human to approve.
 
 ## Architecture
-- Input: JSON incident data in `data/`
+- Input: JSON incident data in `data/`, or a read-only HTTP GET snapshot from a live service (demo service in `demo/`)
 - Core: Python package `recoverops/`
 - Interfaces: command line (`main.py`) and Streamlit dashboard (`dashboard.py`)
 - Reporting: `recoverops/reporting/package_generator.py`
@@ -26,7 +26,10 @@ A read-only incident intelligence agent that finds the likely root cause of an i
 Database pool exhaustion, bad deployment, unknown drift and healthy baseline.
 
 ## Limitations
-- The demo uses deterministic agents, not a language model.
+- Runs deterministically by default; Gemini analysis is optional.
+- Specific signatures cover certificate expiry, signing key changes and pool size cuts; other causes get a broader diagnosis.
+- The live source is a local demo service, not production infrastructure.
+- Confidence is a weighted evidence score, not a probability.
 - Performance on unseen incidents is not established.
 
 ## Usage declaration

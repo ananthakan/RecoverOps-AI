@@ -27,6 +27,9 @@ from recoverops.models import (
     TelemetryBundle,
 )
 from recoverops.reporting import ApprovalPackageGenerator
+from recoverops import state
+from recoverops.tools.data_source import JsonFileTelemetrySource
+from recoverops.tools.http_source import HttpTelemetrySource
 from recoverops.ui.charts import (
     build_confidence_comparison_chart,
     build_confidence_gauge,
@@ -38,7 +41,7 @@ from recoverops.ui.charts import (
     build_timeline_chart,
 )
 
-SCENARIOS_DIR = Path(__file__).resolve().parent / "data" / "scenarios"
+DATA_DIR = Path(__file__).resolve().parent / "data"
 
 NAV_SECTIONS: tuple[str, ...] = (
     "1. Overview Dashboard",
@@ -275,17 +278,53 @@ def _init_session() -> None:
         st.session_state["decision_log"] = []
         st.session_state["active_id"] = None
 
-        # Pre-populate by executing the real RecoverOpsPipeline on bundled scenarios
+        st.session_state["bundles"] = {}
+
+        saved = state.load_approvals()
         pipeline = RecoverOpsPipeline(use_gemini=False)
-        for path in sorted(SCENARIOS_DIR.glob("*.json")):
+        bundles = []
+        for folder in ("scenarios", "incidents"):
+            for path in sorted((DATA_DIR / folder).glob("*.json")):
+                try:
+                    bundles.append(JsonFileTelemetrySource(path).get_bundle())
+                except RecoverOpsError:
+                    continue
+        for bundle in bundles + state.load_bundles():
             try:
-                report = pipeline.run_from_json(path)
-                st.session_state["reports"][report.incident_id] = report
-                st.session_state["approvals"][report.incident_id] = report.approval
-                if st.session_state["active_id"] is None and report.detection.is_anomalous:
-                    st.session_state["active_id"] = report.incident_id
+                _analyze(bundle, pipeline)
             except RecoverOpsError:
                 continue
+        for incident_id, record in saved.items():
+            if incident_id in st.session_state["reports"]:
+                st.session_state["approvals"][incident_id] = record
+                st.session_state["reports"][incident_id] = st.session_state["reports"][incident_id].model_copy(
+                    update={"approval": record}
+                )
+        restored_logs = [
+            {
+                "timestamp": rec.decided_at.isoformat() if rec.decided_at else "",
+                "incident_id": iid,
+                "decision": rec.decision.value,
+                "reviewer": rec.reviewer or "on-call-reviewer",
+                "notes": rec.notes or "—",
+                "auto_executed": False,
+            }
+            for iid, rec in saved.items()
+            if rec.decided_at is not None or rec.decision != ApprovalDecision.PENDING
+        ]
+        restored_logs.sort(key=lambda row: row["timestamp"], reverse=True)
+        st.session_state["decision_log"] = restored_logs
+        st.session_state["active_id"] = next(
+            (i for i, r in st.session_state["reports"].items() if r.detection.is_anomalous), None
+        )
+
+
+def _analyze(bundle: TelemetryBundle, pipeline: RecoverOpsPipeline) -> IncidentReport:
+    report = pipeline.run_from_bundle(bundle)
+    st.session_state["bundles"][report.incident_id] = bundle
+    st.session_state["reports"][report.incident_id] = report
+    st.session_state["approvals"][report.incident_id] = report.approval
+    return report
 
 
 def _record_decision(report: IncidentReport, decision: ApprovalDecision, reviewer: str, notes: str) -> None:
@@ -301,6 +340,8 @@ def _record_decision(report: IncidentReport, decision: ApprovalDecision, reviewe
     st.session_state["reports"][report.incident_id] = report.model_copy(
         update={"approval": record}
     )
+    state.save_approval(record)
+    ApprovalPackageGenerator().export(st.session_state["reports"][report.incident_id], state.STATE_DIR / "packages")
     st.session_state["decision_log"].insert(
         0,
         {
@@ -356,6 +397,7 @@ def _render_sidebar(gemini_status: dict[str, object]) -> str:
         use_gemini = st.checkbox(
             "Run Gemini AI Analysis",
             value=False,
+            key="use_gemini",
             disabled=not bool(gemini_status["configured"]),
             help="Uses GEMINI_API_KEY from server environment variables only.",
         )
@@ -367,9 +409,9 @@ def _render_sidebar(gemini_status: dict[str, object]) -> str:
                     bundle = TelemetryBundle.model_validate(raw)
                     with st.spinner("Running read-only pipeline..."):
                         pipe = RecoverOpsPipeline(use_gemini=use_gemini)
-                        report = pipe.run_from_bundle(bundle)
-                    st.session_state["reports"][report.incident_id] = report
-                    st.session_state["approvals"][report.incident_id] = report.approval
+                        report = _analyze(bundle, pipe)
+                    state.save_bundle(bundle)
+                    state.save_approval(report.approval)
                     st.session_state["active_id"] = report.incident_id
                     st.success(f"Analyzed {report.incident_id}")
                     st.rerun()
@@ -379,23 +421,29 @@ def _render_sidebar(gemini_status: dict[str, object]) -> str:
         if st.session_state.get("active_id") and use_gemini:
             if st.button("✨ Re-run Active with Gemini AI", width="stretch"):
                 active_id = st.session_state["active_id"]
-                matched_path = next(
-                    (
-                        p
-                        for p in SCENARIOS_DIR.glob("*.json")
-                        if json.loads(p.read_text(encoding="utf-8")).get("incident_id") == active_id
-                    ),
-                    None,
-                )
-                if matched_path is not None:
-                    with st.spinner("Running Gemini AI Analysis on validated evidence..."):
-                        pipe = RecoverOpsPipeline(use_gemini=True)
-                        new_report = pipe.run_from_json(matched_path)
-                    st.session_state["reports"][new_report.incident_id] = new_report
-                    st.success("Gemini analysis updated.")
-                    st.rerun()
+                existing_approval = st.session_state["approvals"].get(active_id)
+                with st.spinner("Running Gemini AI Analysis on validated evidence..."):
+                    report = _analyze(st.session_state["bundles"][active_id], RecoverOpsPipeline(use_gemini=True))
+                if existing_approval is not None and existing_approval.decision != ApprovalDecision.PENDING:
+                    report = report.model_copy(update={"approval": existing_approval})
+                    st.session_state["reports"][active_id] = report
+                    st.session_state["approvals"][active_id] = existing_approval
                 else:
-                    st.info("Re-upload custom JSON bundle with 'Run Gemini AI Analysis' checked.")
+                    state.save_approval(report.approval)
+                st.rerun()
+
+        st.markdown("##### Live Service")
+        url = st.text_input("Telemetry URL", value="http://127.0.0.1:8765")
+        if st.button("📡 Pull live snapshot", width="stretch"):
+            try:
+                bundle = HttpTelemetrySource(url).get_bundle()
+                report = _analyze(bundle, RecoverOpsPipeline(use_gemini=use_gemini))
+                state.save_bundle(bundle)
+                state.save_approval(report.approval)
+                st.session_state["active_id"] = report.incident_id
+                st.rerun()
+            except RecoverOpsError as exc:
+                st.error(str(exc))
 
         st.divider()
         st.caption("🔒 READ-ONLY · Auto-execute: OFF · API keys never exposed in UI.")
@@ -888,6 +936,27 @@ def _section_approval_center(report: IncidentReport) -> None:
             _record_decision(report, ApprovalDecision.MORE_EVIDENCE_REQUESTED, reviewer, notes)
             st.info("Decision recorded: REQUEST MORE INVESTIGATION (no remediation executed).")
             st.rerun()
+
+    if approval.decision == ApprovalDecision.MORE_EVIDENCE_REQUESTED:
+        st.markdown("#### Further Investigation")
+        missing = report.evidence_validation.sources_missing if report.evidence_validation else []
+        st.write("Missing sources: " + (", ".join(m.value for m in missing) or "none"))
+        extra = st.file_uploader("Additional telemetry (same incident_id)", type=["json"], key=f"extra_{report.incident_id}")
+        if st.button("Re-investigate with new evidence", disabled=extra is None):
+            try:
+                bundle = state.merge_bundles(
+                    st.session_state["bundles"][report.incident_id],
+                    TelemetryBundle.model_validate_json(extra.getvalue()),
+                )
+                fresh = _analyze(
+                    bundle,
+                    RecoverOpsPipeline(use_gemini=bool(st.session_state.get("use_gemini", False))),
+                )
+                state.save_bundle(bundle)
+                state.save_approval(fresh.approval)  # new evidence needs a new decision
+                st.rerun()
+            except (ValueError, RecoverOpsError) as exc:
+                st.error(str(exc))
 
     st.markdown("#### Generated Approval Package Artifacts")
     col_dl1, col_dl2, col_dl3 = st.columns(3)

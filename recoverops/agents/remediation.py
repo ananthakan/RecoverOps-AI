@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from recoverops.agents.base import BaseAgent
+from recoverops.agents.signatures import find_specific_cause
 from recoverops.exceptions import ExecutionBlockedError
 from recoverops.models.common import FailureDomain, RiskLevel, StepStatus
 from recoverops.models.diagnosis import RootCauseDiagnosis
@@ -360,6 +361,20 @@ class RemediationRecommendationAgent(BaseAgent):
             followups = [
                 "Classify this novel failure pattern into the incident runbook once confirmed.",
                 "Add targeted detection thresholds and synthetic probes for this signal.",
+            ]
+
+        specific = find_specific_cause(investigation.evidence_items)
+        if specific and actions and not (diagnosis.is_inconclusive or diagnosis.insufficient_evidence):
+            actions[0] = actions[0].model_copy(
+                update={
+                    "title": specific.action_title,
+                    "description": specific.action,
+                    "evidence_ids": specific.evidence_ids,
+                    "manual_command_hint": "# Operator review only",
+                }
+            )
+            validation = [
+                ValidationStep(step=1, check=specific.check, expected_outcome=specific.check, signal_to_monitor="error_rate")
             ]
 
         overall_risk = max(

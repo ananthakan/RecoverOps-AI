@@ -10,6 +10,7 @@ from recoverops.exceptions import RecoverOpsError
 from recoverops.models.remediation import IncidentReport
 from recoverops.orchestrator import RecoverOpsPipeline
 from recoverops.reporting import ApprovalPackageGenerator
+from recoverops.tools.http_source import HttpTelemetrySource
 
 
 def _format_human_summary(report: IncidentReport) -> str:
@@ -107,6 +108,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument(
         "scenario",
         type=Path,
+        nargs="?",
         help="Path to a read-only telemetry scenario JSON file.",
     )
     parser.add_argument(
@@ -131,11 +133,17 @@ def main(argv: list[str] | None = None) -> int:
         default=None,
         help="Optional output directory to export approval_package.json, human_readable_report.md, and investigation_trace.json.",
     )
+    parser.add_argument("--live", metavar="URL", help="Read a live snapshot from URL/telemetry (GET only).")
     args = parser.parse_args(argv)
+    if bool(args.scenario) == bool(args.live):
+        parser.error("Give either a scenario file or --live URL.")
 
     pipeline = RecoverOpsPipeline(use_gemini=args.gemini, gemini_model=args.model)
     try:
-        report = pipeline.run_from_json(args.scenario)
+        if args.live:
+            report = pipeline.run_from_source(HttpTelemetrySource(args.live))
+        else:
+            report = pipeline.run_from_json(args.scenario)
     except RecoverOpsError as exc:
         print(f"ERROR: {exc}", file=sys.stderr)
         return 1

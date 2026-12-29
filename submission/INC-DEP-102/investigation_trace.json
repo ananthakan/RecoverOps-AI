@@ -1,0 +1,340 @@
+{
+  "incident_id": "INC-DEP-102",
+  "generated_at": "2026-12-29T05:56:47.966535+00:00",
+  "read_only_mode": true,
+  "changes_applied": false,
+  "execution_allowed": false,
+  "strategy_used": "generic_fallback",
+  "sources_queried": [
+    "logs",
+    "metrics",
+    "deployments",
+    "config",
+    "dependencies"
+  ],
+  "evidence_validation": {
+    "incident_id": "INC-DEP-102",
+    "is_valid_for_ai": true,
+    "total_evidence_items": 14,
+    "sources_present": [
+      "logs",
+      "metrics",
+      "deployments",
+      "config",
+      "dependencies"
+    ],
+    "sources_missing": [],
+    "evidence_ids": [
+      "EV-LOG-0001",
+      "EV-LOG-0002",
+      "EV-LOG-0003",
+      "EV-LOG-0004",
+      "EV-LOG-0005",
+      "EV-MET-0001",
+      "EV-MET-0002",
+      "EV-MET-0003",
+      "EV-MET-0004",
+      "EV-DEP-0001",
+      "EV-CFG-0001",
+      "EV-SVC-0001",
+      "EV-SVC-0002",
+      "EV-SVC-0003"
+    ],
+    "secrets_masked_on_rescan": 0,
+    "untrusted_items_fenced": 14,
+    "injection_flagged_ids": [],
+    "insufficient_evidence": false,
+    "missing_information": [],
+    "warnings": []
+  },
+  "dependency_summary": {
+    "billing-gateway": [
+      "invoice-service (degraded)"
+    ],
+    "invoice-service": [
+      "object-storage (healthy)",
+      "billing-postgres (healthy)"
+    ]
+  },
+  "secrets_masked_count": 0,
+  "untrusted_injection_warnings": [],
+  "investigation_errors": [],
+  "audit_trail": [
+    {
+      "step_index": 1,
+      "timestamp": "2026-12-29T05:56:47.958850Z",
+      "agent_name": "DetectionAgent",
+      "action": "detect_incident",
+      "tool_name": null,
+      "read_only": true,
+      "input_summary": "incident_id=INC-DEP-102, logs=5, metrics=4, deployments=1, configs=1, dependencies=3",
+      "output_summary": "Detected P0_CRITICAL incident in domain 'unknown' (confidence=0.42) affecting billing-gateway, invoice-service with 10 abnormal signal(s).",
+      "evidence_ids": [],
+      "status": "success",
+      "duration_ms": 0.723,
+      "warnings": [],
+      "metadata": {
+        "is_anomalous": true,
+        "primary_domain": "unknown",
+        "domain_confidence": 0.425,
+        "severity": "P0_CRITICAL",
+        "signal_count": 10
+      }
+    },
+    {
+      "step_index": 2,
+      "timestamp": "2026-12-29T05:56:47.959505Z",
+      "agent_name": "InvestigationAgent",
+      "action": "query_logs",
+      "tool_name": "log_reader",
+      "read_only": true,
+      "input_summary": "services=ALL, strategy=generic_fallback",
+      "output_summary": "Read 5 log entry/entries (read-only).",
+      "evidence_ids": [
+        "EV-LOG-0001",
+        "EV-LOG-0002",
+        "EV-LOG-0003",
+        "EV-LOG-0004",
+        "EV-LOG-0005"
+      ],
+      "status": "success",
+      "duration_ms": 0.608,
+      "warnings": [],
+      "metadata": {
+        "secrets_masked": 0,
+        "injection_flagged": 0
+      }
+    },
+    {
+      "step_index": 3,
+      "timestamp": "2026-12-29T05:56:47.959914Z",
+      "agent_name": "InvestigationAgent",
+      "action": "query_metrics",
+      "tool_name": "metrics_reader",
+      "read_only": true,
+      "input_summary": "services=ALL, strategy=generic_fallback",
+      "output_summary": "Read 4 metric point(s) (read-only).",
+      "evidence_ids": [
+        "EV-MET-0001",
+        "EV-MET-0002",
+        "EV-MET-0003",
+        "EV-MET-0004"
+      ],
+      "status": "success",
+      "duration_ms": 0.37,
+      "warnings": [],
+      "metadata": {
+        "secrets_masked": 0,
+        "injection_flagged": 0
+      }
+    },
+    {
+      "step_index": 4,
+      "timestamp": "2026-12-29T05:56:47.960114Z",
+      "agent_name": "InvestigationAgent",
+      "action": "query_deployments",
+      "tool_name": "deployment_history_reader",
+      "read_only": true,
+      "input_summary": "services=ALL, strategy=generic_fallback",
+      "output_summary": "Read 1 deployment record(s) (read-only).",
+      "evidence_ids": [
+        "EV-DEP-0001"
+      ],
+      "status": "success",
+      "duration_ms": 0.171,
+      "warnings": [],
+      "metadata": {
+        "secrets_masked": 0,
+        "injection_flagged": 0
+      }
+    },
+    {
+      "step_index": 5,
+      "timestamp": "2026-12-29T05:56:47.960293Z",
+      "agent_name": "InvestigationAgent",
+      "action": "query_config",
+      "tool_name": "config_reader",
+      "read_only": true,
+      "input_summary": "services=ALL, strategy=generic_fallback",
+      "output_summary": "Read 1 configuration snapshot(s) (read-only).",
+      "evidence_ids": [
+        "EV-CFG-0001"
+      ],
+      "status": "success",
+      "duration_ms": 0.137,
+      "warnings": [],
+      "metadata": {
+        "secrets_masked": 0,
+        "injection_flagged": 0
+      }
+    },
+    {
+      "step_index": 6,
+      "timestamp": "2026-12-29T05:56:47.960710Z",
+      "agent_name": "InvestigationAgent",
+      "action": "query_dependencies",
+      "tool_name": "dependency_graph_reader",
+      "read_only": true,
+      "input_summary": "services=ALL, strategy=generic_fallback",
+      "output_summary": "Read 3 dependency edge(s) (read-only).",
+      "evidence_ids": [
+        "EV-SVC-0001",
+        "EV-SVC-0002",
+        "EV-SVC-0003"
+      ],
+      "status": "success",
+      "duration_ms": 0.383,
+      "warnings": [],
+      "metadata": {
+        "secrets_masked": 0,
+        "injection_flagged": 0
+      }
+    },
+    {
+      "step_index": 7,
+      "timestamp": "2026-12-29T05:56:47.960809Z",
+      "agent_name": "InvestigationAgent",
+      "action": "reconstruct_timeline",
+      "tool_name": null,
+      "read_only": true,
+      "input_summary": "evidence_count=14",
+      "output_summary": "Reconstructed 9 chronological timeline event(s).",
+      "evidence_ids": [
+        "EV-DEP-0001",
+        "EV-LOG-0002",
+        "EV-LOG-0003",
+        "EV-MET-0001",
+        "EV-LOG-0004",
+        "EV-LOG-0005",
+        "EV-MET-0002",
+        "EV-MET-0003",
+        "EV-SVC-0001"
+      ],
+      "status": "success",
+      "duration_ms": 0.072,
+      "warnings": [],
+      "metadata": {}
+    },
+    {
+      "step_index": 8,
+      "timestamp": "2026-12-29T05:56:47.961580Z",
+      "agent_name": "InvestigationAgent",
+      "action": "evaluate_hypotheses",
+      "tool_name": null,
+      "read_only": true,
+      "input_summary": "strategy=generic_fallback, candidates=6, evidence=14",
+      "output_summary": "Evaluated 6 hypothesis/hypotheses; top='HYP-02' (score=5.68)",
+      "evidence_ids": [
+        "EV-DEP-0001",
+        "EV-LOG-0001",
+        "EV-LOG-0002",
+        "EV-LOG-0003",
+        "EV-LOG-0004",
+        "EV-MET-0001",
+        "EV-MET-0002",
+        "EV-MET-0003"
+      ],
+      "status": "success",
+      "duration_ms": 0.722,
+      "warnings": [],
+      "metadata": {
+        "strategy": "generic_fallback"
+      }
+    },
+    {
+      "step_index": 9,
+      "timestamp": "2026-12-29T05:56:47.962981Z",
+      "agent_name": "EvidenceValidator",
+      "action": "validate_evidence_packet",
+      "tool_name": null,
+      "read_only": true,
+      "input_summary": "evidence_items=14",
+      "output_summary": "valid_for_ai=True, sources=5/5, insufficient=False, rescan_masked=0",
+      "evidence_ids": [
+        "EV-LOG-0001",
+        "EV-LOG-0002",
+        "EV-LOG-0003",
+        "EV-LOG-0004",
+        "EV-LOG-0005",
+        "EV-MET-0001",
+        "EV-MET-0002",
+        "EV-MET-0003",
+        "EV-MET-0004",
+        "EV-DEP-0001",
+        "EV-CFG-0001",
+        "EV-SVC-0001",
+        "EV-SVC-0002",
+        "EV-SVC-0003"
+      ],
+      "status": "success",
+      "duration_ms": 0.0,
+      "warnings": [],
+      "metadata": {}
+    },
+    {
+      "step_index": 10,
+      "timestamp": "2026-12-29T05:56:47.963215Z",
+      "agent_name": "RootCauseDiagnosisAgent",
+      "action": "diagnose_root_cause",
+      "tool_name": null,
+      "read_only": true,
+      "input_summary": "hypotheses=6, evidence_registry=14",
+      "output_summary": "Root cause: 'Recent deployment introduced regression in invoice-service \u2014 triggered by: Deploy invoice-service v3.8.1 -> v3.8.2 (succeeded): Added unbounded in-process PDF byte cache for repeat downloads' (domain=deployment, confidence=0.95, citations=8, symptoms=3)",
+      "evidence_ids": [
+        "EV-DEP-0001",
+        "EV-LOG-0001",
+        "EV-LOG-0002",
+        "EV-LOG-0003",
+        "EV-LOG-0004",
+        "EV-MET-0001",
+        "EV-MET-0002",
+        "EV-MET-0003"
+      ],
+      "status": "success",
+      "duration_ms": 0.152,
+      "warnings": [],
+      "metadata": {
+        "winning_hypothesis": "HYP-02",
+        "confidence": 0.95,
+        "verified_against_registry": true
+      }
+    },
+    {
+      "step_index": 11,
+      "timestamp": "2026-12-29T05:56:47.963338Z",
+      "agent_name": "RemediationRecommendationAgent",
+      "action": "recommend_remediation",
+      "tool_name": null,
+      "read_only": true,
+      "input_summary": "domain=deployment, target=invoice-service, confidence=0.95",
+      "output_summary": "Prepared 1 minimal, read-only recommendation(s) for invoice-service (overall_risk=medium). NO changes were executed.",
+      "evidence_ids": [
+        "EV-DEP-0001",
+        "EV-LOG-0001",
+        "EV-LOG-0002",
+        "EV-LOG-0003",
+        "EV-LOG-0004"
+      ],
+      "status": "success",
+      "duration_ms": 0.077,
+      "warnings": [],
+      "metadata": {
+        "action_count": 1,
+        "execution_allowed": false,
+        "auto_applied": false
+      }
+    }
+  ],
+  "security_summary": {
+    "read_only_mode": true,
+    "execution_blocked": true,
+    "secrets_masked_count": 0,
+    "injection_warnings": [],
+    "all_evidence_verified": true,
+    "gemini_enabled": false,
+    "gemini_completed": false,
+    "gemini_error": null,
+    "gemini_verified_citations": null,
+    "audit_step_count": 11
+  }
+}

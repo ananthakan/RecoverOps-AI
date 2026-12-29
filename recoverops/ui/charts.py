@@ -103,12 +103,18 @@ def build_domain_donut_chart(reports: list[IncidentReport]) -> go.Figure:
                 values=values,
                 hole=0.58,
                 marker=dict(colors=_DOMAIN_PALETTE[: len(labels)], line=dict(color="#0b1120", width=2)),
-                textinfo="label+percent",
+                textinfo="percent",
+                textposition="inside",
+                insidetextorientation="horizontal",
                 hovertemplate="Domain: %{label}<br>Count: %{value} (%{percent})<extra></extra>",
             )
         ]
     )
     _apply_dark_layout(fig, "Failure Classifications", height=290)
+    fig.update_layout(
+        margin=dict(l=16, r=16, t=46, b=24),
+        legend=dict(orientation="v", yanchor="middle", y=0.5, xanchor="left", x=1.02),
+    )
     return fig
 
 

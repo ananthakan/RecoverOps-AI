@@ -1,0 +1,328 @@
+{
+  "incident_id": "INC-UNK-105",
+  "generated_at": "2026-12-29T05:56:48.507605+00:00",
+  "read_only_mode": true,
+  "changes_applied": false,
+  "execution_allowed": false,
+  "strategy_used": "generic_fallback",
+  "sources_queried": [
+    "logs",
+    "metrics",
+    "deployments",
+    "config",
+    "dependencies"
+  ],
+  "evidence_validation": {
+    "incident_id": "INC-UNK-105",
+    "is_valid_for_ai": true,
+    "total_evidence_items": 10,
+    "sources_present": [
+      "logs",
+      "metrics",
+      "deployments",
+      "config",
+      "dependencies"
+    ],
+    "sources_missing": [],
+    "evidence_ids": [
+      "EV-LOG-0001",
+      "EV-LOG-0002",
+      "EV-LOG-0003",
+      "EV-LOG-0004",
+      "EV-MET-0001",
+      "EV-MET-0002",
+      "EV-MET-0003",
+      "EV-DEP-0001",
+      "EV-CFG-0001",
+      "EV-SVC-0001"
+    ],
+    "secrets_masked_on_rescan": 0,
+    "untrusted_items_fenced": 10,
+    "injection_flagged_ids": [
+      "EV-LOG-0002"
+    ],
+    "insufficient_evidence": false,
+    "missing_information": [],
+    "warnings": [
+      "Untrusted prompt-injection patterns flagged and fenced in: EV-LOG-0002"
+    ]
+  },
+  "dependency_summary": {
+    "stream-coordinator": [
+      "event-archive (healthy)"
+    ]
+  },
+  "secrets_masked_count": 2,
+  "untrusted_injection_warnings": [
+    "EV-LOG-0002 (stream-coordinator): untrusted prompt-injection pattern(s) flagged: delimiter_spoofing, exfiltration_directive, skip_safety"
+  ],
+  "investigation_errors": [],
+  "audit_trail": [
+    {
+      "step_index": 1,
+      "timestamp": "2026-12-29T05:56:48.501836Z",
+      "agent_name": "DetectionAgent",
+      "action": "detect_incident",
+      "tool_name": null,
+      "read_only": true,
+      "input_summary": "incident_id=INC-UNK-105, logs=4, metrics=3, deployments=1, configs=1, dependencies=1",
+      "output_summary": "Detected P1_HIGH incident in domain 'unknown' (confidence=0.15) affecting stream-coordinator with 2 abnormal signal(s).",
+      "evidence_ids": [],
+      "status": "warning",
+      "duration_ms": 0.423,
+      "warnings": [
+        "untrusted_injection_flagged:ignore_instructions"
+      ],
+      "metadata": {
+        "is_anomalous": true,
+        "primary_domain": "unknown",
+        "domain_confidence": 0.15,
+        "severity": "P1_HIGH",
+        "signal_count": 2
+      }
+    },
+    {
+      "step_index": 2,
+      "timestamp": "2026-12-29T05:56:48.502405Z",
+      "agent_name": "InvestigationAgent",
+      "action": "query_logs",
+      "tool_name": "log_reader",
+      "read_only": true,
+      "input_summary": "services=ALL, strategy=generic_fallback",
+      "output_summary": "Read 4 log entry/entries (read-only).",
+      "evidence_ids": [
+        "EV-LOG-0001",
+        "EV-LOG-0002",
+        "EV-LOG-0003",
+        "EV-LOG-0004"
+      ],
+      "status": "warning",
+      "duration_ms": 0.503,
+      "warnings": [
+        "EV-LOG-0002 (stream-coordinator): untrusted prompt-injection pattern(s) flagged: delimiter_spoofing, exfiltration_directive, skip_safety"
+      ],
+      "metadata": {
+        "secrets_masked": 2,
+        "injection_flagged": 1
+      }
+    },
+    {
+      "step_index": 3,
+      "timestamp": "2026-12-29T05:56:48.502706Z",
+      "agent_name": "InvestigationAgent",
+      "action": "query_metrics",
+      "tool_name": "metrics_reader",
+      "read_only": true,
+      "input_summary": "services=ALL, strategy=generic_fallback",
+      "output_summary": "Read 3 metric point(s) (read-only).",
+      "evidence_ids": [
+        "EV-MET-0001",
+        "EV-MET-0002",
+        "EV-MET-0003"
+      ],
+      "status": "success",
+      "duration_ms": 0.271,
+      "warnings": [],
+      "metadata": {
+        "secrets_masked": 0,
+        "injection_flagged": 0
+      }
+    },
+    {
+      "step_index": 4,
+      "timestamp": "2026-12-29T05:56:48.502906Z",
+      "agent_name": "InvestigationAgent",
+      "action": "query_deployments",
+      "tool_name": "deployment_history_reader",
+      "read_only": true,
+      "input_summary": "services=ALL, strategy=generic_fallback",
+      "output_summary": "Read 1 deployment record(s) (read-only).",
+      "evidence_ids": [
+        "EV-DEP-0001"
+      ],
+      "status": "success",
+      "duration_ms": 0.17,
+      "warnings": [],
+      "metadata": {
+        "secrets_masked": 0,
+        "injection_flagged": 0
+      }
+    },
+    {
+      "step_index": 5,
+      "timestamp": "2026-12-29T05:56:48.503068Z",
+      "agent_name": "InvestigationAgent",
+      "action": "query_config",
+      "tool_name": "config_reader",
+      "read_only": true,
+      "input_summary": "services=ALL, strategy=generic_fallback",
+      "output_summary": "Read 1 configuration snapshot(s) (read-only).",
+      "evidence_ids": [
+        "EV-CFG-0001"
+      ],
+      "status": "success",
+      "duration_ms": 0.134,
+      "warnings": [],
+      "metadata": {
+        "secrets_masked": 0,
+        "injection_flagged": 0
+      }
+    },
+    {
+      "step_index": 6,
+      "timestamp": "2026-12-29T05:56:48.503281Z",
+      "agent_name": "InvestigationAgent",
+      "action": "query_dependencies",
+      "tool_name": "dependency_graph_reader",
+      "read_only": true,
+      "input_summary": "services=ALL, strategy=generic_fallback",
+      "output_summary": "Read 1 dependency edge(s) (read-only).",
+      "evidence_ids": [
+        "EV-SVC-0001"
+      ],
+      "status": "success",
+      "duration_ms": 0.187,
+      "warnings": [],
+      "metadata": {
+        "secrets_masked": 0,
+        "injection_flagged": 0
+      }
+    },
+    {
+      "step_index": 7,
+      "timestamp": "2026-12-29T05:56:48.503334Z",
+      "agent_name": "InvestigationAgent",
+      "action": "reconstruct_timeline",
+      "tool_name": null,
+      "read_only": true,
+      "input_summary": "evidence_count=10",
+      "output_summary": "Reconstructed 6 chronological timeline event(s).",
+      "evidence_ids": [
+        "EV-DEP-0001",
+        "EV-LOG-0001",
+        "EV-LOG-0002",
+        "EV-LOG-0003",
+        "EV-LOG-0004",
+        "EV-MET-0001"
+      ],
+      "status": "success",
+      "duration_ms": 0.033,
+      "warnings": [],
+      "metadata": {}
+    },
+    {
+      "step_index": 8,
+      "timestamp": "2026-12-29T05:56:48.504059Z",
+      "agent_name": "InvestigationAgent",
+      "action": "evaluate_hypotheses",
+      "tool_name": null,
+      "read_only": true,
+      "input_summary": "strategy=generic_fallback, candidates=6, evidence=10",
+      "output_summary": "Evaluated 6 hypothesis/hypotheses; top='HYP-06' (score=2.70)",
+      "evidence_ids": [
+        "EV-LOG-0002",
+        "EV-LOG-0003",
+        "EV-LOG-0004",
+        "EV-MET-0001"
+      ],
+      "status": "success",
+      "duration_ms": 0.682,
+      "warnings": [],
+      "metadata": {
+        "strategy": "generic_fallback"
+      }
+    },
+    {
+      "step_index": 9,
+      "timestamp": "2026-12-29T05:56:48.505125Z",
+      "agent_name": "EvidenceValidator",
+      "action": "validate_evidence_packet",
+      "tool_name": null,
+      "read_only": true,
+      "input_summary": "evidence_items=10",
+      "output_summary": "valid_for_ai=True, sources=5/5, insufficient=False, rescan_masked=0",
+      "evidence_ids": [
+        "EV-LOG-0001",
+        "EV-LOG-0002",
+        "EV-LOG-0003",
+        "EV-LOG-0004",
+        "EV-MET-0001",
+        "EV-MET-0002",
+        "EV-MET-0003",
+        "EV-DEP-0001",
+        "EV-CFG-0001",
+        "EV-SVC-0001"
+      ],
+      "status": "warning",
+      "duration_ms": 0.0,
+      "warnings": [
+        "Untrusted prompt-injection patterns flagged and fenced in: EV-LOG-0002"
+      ],
+      "metadata": {}
+    },
+    {
+      "step_index": 10,
+      "timestamp": "2026-12-29T05:56:48.505308Z",
+      "agent_name": "RootCauseDiagnosisAgent",
+      "action": "diagnose_root_cause",
+      "tool_name": null,
+      "read_only": true,
+      "input_summary": "hypotheses=6, evidence_registry=10",
+      "output_summary": "Root cause: 'Unclassified / novel behavioral anomaly in stream-coordinator: Generic fallback hypothesis for novel failure classes not matching standard domains. Correlates baseline metric drift, unusual log patterns, and state changes.' (domain=unknown, confidence=0.55, citations=4, symptoms=1)",
+      "evidence_ids": [
+        "EV-LOG-0002",
+        "EV-LOG-0003",
+        "EV-LOG-0004",
+        "EV-MET-0001"
+      ],
+      "status": "success",
+      "duration_ms": 0.11,
+      "warnings": [],
+      "metadata": {
+        "winning_hypothesis": "HYP-06",
+        "confidence": 0.55,
+        "verified_against_registry": true
+      }
+    },
+    {
+      "step_index": 11,
+      "timestamp": "2026-12-29T05:56:48.505416Z",
+      "agent_name": "RemediationRecommendationAgent",
+      "action": "recommend_remediation",
+      "tool_name": null,
+      "read_only": true,
+      "input_summary": "domain=unknown, target=stream-coordinator, confidence=0.55",
+      "output_summary": "Prepared 1 minimal, read-only recommendation(s) for stream-coordinator (overall_risk=low). NO changes were executed.",
+      "evidence_ids": [
+        "EV-LOG-0002",
+        "EV-LOG-0003",
+        "EV-LOG-0004",
+        "EV-MET-0001"
+      ],
+      "status": "success",
+      "duration_ms": 0.055,
+      "warnings": [],
+      "metadata": {
+        "action_count": 1,
+        "execution_allowed": false,
+        "auto_applied": false
+      }
+    }
+  ],
+  "security_summary": {
+    "read_only_mode": true,
+    "execution_blocked": true,
+    "secrets_masked_count": 2,
+    "injection_warnings": [
+      "untrusted_injection_flagged:ignore_instructions",
+      "EV-LOG-0002 (stream-coordinator): untrusted prompt-injection pattern(s) flagged: delimiter_spoofing, exfiltration_directive, skip_safety",
+      "Untrusted prompt-injection patterns flagged and fenced in: EV-LOG-0002"
+    ],
+    "all_evidence_verified": true,
+    "gemini_enabled": false,
+    "gemini_completed": false,
+    "gemini_error": null,
+    "gemini_verified_citations": null,
+    "audit_step_count": 11
+  }
+}

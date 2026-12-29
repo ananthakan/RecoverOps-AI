@@ -5,6 +5,7 @@ from __future__ import annotations
 import re
 
 from recoverops.agents.base import BaseAgent
+from recoverops.agents.signatures import find_specific_cause
 from recoverops.exceptions import EvidenceIntegrityError
 from recoverops.models.common import EvidenceSource, EvidenceStance, FailureDomain, StepStatus
 from recoverops.models.diagnosis import (
@@ -81,6 +82,22 @@ class RootCauseDiagnosisAgent(BaseAgent):
         for sym in symptoms:
             self._verify_evidence_ids(sym.evidence_ids, registry)
 
+        specific = find_specific_cause(investigation.evidence_items)
+        if specific:
+            root_cause_summary = specific.summary
+            all_cited = list(dict.fromkeys(specific.evidence_ids + all_cited))
+            causal_chain = [
+                CausalLink(
+                    step=1,
+                    from_event=specific.summary,
+                    to_event=symptoms[0].description if symptoms else winner.title,
+                    mechanism="Matched a specific failure signature in the cited evidence.",
+                    evidence_ids=specific.evidence_ids,
+                )
+            ]
+        else:
+            root_cause_summary = self._compose_root_cause_summary(winner, registry)
+
         limitations = list(investigation.errors)
         if investigation.strategy_used == "generic_fallback":
             limitations.append(
@@ -95,14 +112,12 @@ class RootCauseDiagnosisAgent(BaseAgent):
                 "Untrusted prompt-injection pattern(s) were detected and neutralized inside telemetry data."
             )
 
-        root_cause_summary = self._compose_root_cause_summary(winner, registry)
-
         diagnosis = RootCauseDiagnosis(
             incident_id=detection.incident_id,
             winning_hypothesis_id=winner.hypothesis_id,
             domain=winner.category,
             root_cause_summary=root_cause_summary,
-            root_cause_service=winner.suspected_service,
+            root_cause_service=specific.service if specific else winner.suspected_service,
             cited_evidence_ids=all_cited,
             contradicting_evidence_ids=contradicting_ids,
             symptoms=symptoms,
@@ -158,7 +173,7 @@ class RootCauseDiagnosisAgent(BaseAgent):
         seen_keys: set[tuple[str, str]] = set()
 
         for item in evidence_items:
-            if item.evidence_id not in registry:
+            if item.evidence_id not in registry or item.injection_detected:
                 continue
             if item.source == EvidenceSource.METRICS:
                 name = str(item.metadata.get("name", "")).lower()
@@ -205,7 +220,11 @@ class RootCauseDiagnosisAgent(BaseAgent):
         symptoms: list[SymptomItem],
     ) -> list[CausalLink]:
         chain: list[CausalLink] = []
-        sup_items = [registry[eid] for eid in winner.supporting_evidence_ids if eid in registry]
+        sup_items = [
+            registry[eid]
+            for eid in winner.supporting_evidence_ids
+            if eid in registry and not registry[eid].injection_detected
+        ]
         sup_items.sort(key=lambda e: e.timestamp)
 
         change_items = [

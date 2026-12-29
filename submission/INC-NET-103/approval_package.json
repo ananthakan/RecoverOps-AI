@@ -1,0 +1,538 @@
+{
+  "package_version": "1.0",
+  "generated_at": "2026-12-29T05:56:48.149554Z",
+  "incident_metadata": {
+    "incident_id": "INC-NET-103",
+    "title": "Edge gateway 502/504 errors and TLS handshake resets to payments-api",
+    "description": "External payment webhooks and customer card checkouts began failing immediately at 16:00 UTC with Bad Gateway errors.",
+    "reported_at": "2026-12-24T16:25:00+00:00",
+    "affected_services": [
+      "edge-proxy",
+      "payments-api"
+    ],
+    "generated_at": "2026-12-29T05:56:48.147225+00:00",
+    "analysis_engine": "deterministic_agents",
+    "extra": {}
+  },
+  "detection_results": {
+    "is_anomalous": true,
+    "summary": "Detected P0_CRITICAL incident in domain 'dependency' (confidence=0.52) affecting edge-proxy, payments-api with 6 abnormal signal(s).",
+    "signal_count": 6,
+    "signals": [
+      {
+        "signal_id": "SIG-001",
+        "service": "edge-proxy",
+        "source": "metrics",
+        "signal_type": "error_rate_spike",
+        "description": "Elevated error rate on edge-proxy: 41.00%",
+        "observed_value": 0.41,
+        "threshold_value": 0.02,
+        "domain_hint": "unknown",
+        "severity_hint": "P0_CRITICAL",
+        "timestamp": "2026-12-24T16:10:00Z"
+      },
+      {
+        "signal_id": "SIG-002",
+        "service": "edge-proxy",
+        "source": "metrics",
+        "signal_type": "latency_spike",
+        "description": "High latency on edge-proxy (latency_p95_ms=3100.0ms)",
+        "observed_value": 3100.0,
+        "threshold_value": 500.0,
+        "domain_hint": "unknown",
+        "severity_hint": "P0_CRITICAL",
+        "timestamp": "2026-12-24T16:10:00Z"
+      },
+      {
+        "signal_id": "SIG-003",
+        "service": "edge-proxy",
+        "source": "logs",
+        "signal_type": "log_error_burst",
+        "description": "3 ERROR/CRITICAL log(s) observed in edge-proxy.",
+        "observed_value": 3.0,
+        "threshold_value": 3.0,
+        "domain_hint": "network",
+        "severity_hint": "P1_HIGH",
+        "timestamp": "2026-12-24T16:00:05Z"
+      },
+      {
+        "signal_id": "SIG-004",
+        "service": "edge-proxy",
+        "source": "logs",
+        "signal_type": "log_keyword_network",
+        "description": "Detected 3 log indicator(s) matching 'network' domain in edge-proxy.",
+        "observed_value": 3.0,
+        "threshold_value": null,
+        "domain_hint": "network",
+        "severity_hint": "P1_HIGH",
+        "timestamp": "2026-12-24T16:00:05Z"
+      },
+      {
+        "signal_id": "SIG-005",
+        "service": "edge-proxy",
+        "source": "logs",
+        "signal_type": "log_keyword_dependency",
+        "description": "Detected 1 log indicator(s) matching 'dependency' domain in edge-proxy.",
+        "observed_value": 1.0,
+        "threshold_value": null,
+        "domain_hint": "dependency",
+        "severity_hint": "P3_LOW",
+        "timestamp": "2026-12-24T16:00:05Z"
+      },
+      {
+        "signal_id": "SIG-006",
+        "service": "edge-proxy",
+        "source": "dependencies",
+        "signal_type": "degraded_dependency",
+        "description": "Dependency edge-proxy -> payments-api is degraded (critical=True).",
+        "observed_value": null,
+        "threshold_value": null,
+        "domain_hint": "dependency",
+        "severity_hint": "P1_HIGH",
+        "timestamp": "2026-12-24T16:25:00Z"
+      }
+    ],
+    "security_flags": []
+  },
+  "failure_classification": {
+    "primary_domain": "dependency",
+    "secondary_domains": [
+      "network"
+    ],
+    "domain_confidence": 0.517,
+    "diagnosed_domain": "network",
+    "investigation_strategy": "domain_targeted"
+  },
+  "severity": "P0_CRITICAL",
+  "investigation_hypotheses": [
+    {
+      "hypothesis_id": "HYP-06",
+      "title": "Network connectivity or gateway failure affecting edge-proxy",
+      "category": "network",
+      "suspected_service": "edge-proxy",
+      "score": 3.0,
+      "is_generic_fallback": false,
+      "supporting_evidence_ids": [
+        "EV-LOG-0001",
+        "EV-LOG-0002",
+        "EV-LOG-0003",
+        "EV-LOG-0004"
+      ],
+      "contradicting_evidence_ids": [],
+      "description": "DNS, TLS, routing, or socket failures prevented reliable inter-service communication."
+    },
+    {
+      "hypothesis_id": "HYP-02",
+      "title": "Recent deployment introduced regression in payments-api",
+      "category": "deployment",
+      "suspected_service": "payments-api",
+      "score": 1.7,
+      "is_generic_fallback": false,
+      "supporting_evidence_ids": [
+        "EV-DEP-0001",
+        "EV-MET-0003"
+      ],
+      "contradicting_evidence_ids": [],
+      "description": "A recent code or container deployment introduced a bug, memory leak, or incompatible behavior."
+    },
+    {
+      "hypothesis_id": "HYP-05",
+      "title": "Upstream or downstream dependency degradation (payments-api)",
+      "category": "dependency",
+      "suspected_service": "payments-api",
+      "score": 0.69,
+      "is_generic_fallback": false,
+      "supporting_evidence_ids": [
+        "EV-SVC-0001"
+      ],
+      "contradicting_evidence_ids": [
+        "EV-SVC-0002"
+      ],
+      "description": "A critical dependency became slow, unavailable, or unhealthy, cascading failures to callers."
+    },
+    {
+      "hypothesis_id": "HYP-01",
+      "title": "Recent configuration change degraded edge-proxy",
+      "category": "configuration",
+      "suspected_service": "edge-proxy",
+      "score": 0.0,
+      "is_generic_fallback": false,
+      "supporting_evidence_ids": [],
+      "contradicting_evidence_ids": [
+        "EV-CFG-0001"
+      ],
+      "description": "A recent configuration modification (e.g., pool size, timeout, endpoint, or feature flag) altered service behavior and triggered downstream errors."
+    },
+    {
+      "hypothesis_id": "HYP-03",
+      "title": "Database saturation or connection pool exhaustion on edge-proxy",
+      "category": "database",
+      "suspected_service": "edge-proxy",
+      "score": 0.0,
+      "is_generic_fallback": false,
+      "supporting_evidence_ids": [],
+      "contradicting_evidence_ids": [
+        "EV-SVC-0002"
+      ],
+      "description": "Database connections, locks, or slow queries saturated capacity causing timeouts and errors."
+    },
+    {
+      "hypothesis_id": "HYP-04",
+      "title": "Compute resource exhaustion (memory/CPU/disk) on edge-proxy",
+      "category": "compute_resource",
+      "suspected_service": "edge-proxy",
+      "score": 0.0,
+      "is_generic_fallback": false,
+      "supporting_evidence_ids": [],
+      "contradicting_evidence_ids": [
+        "EV-MET-0003",
+        "EV-MET-0004"
+      ],
+      "description": "Memory leak, CPU throttling, or disk saturation degraded service stability or caused crashes."
+    }
+  ],
+  "evidence_references": {
+    "total_items": 12,
+    "sources_present": [
+      "logs",
+      "metrics",
+      "deployments",
+      "config",
+      "dependencies"
+    ],
+    "sources_missing": [],
+    "cited_evidence_ids": [
+      "EV-LOG-0001",
+      "EV-LOG-0002",
+      "EV-LOG-0003",
+      "EV-LOG-0004"
+    ],
+    "blocked_fake_citations": [],
+    "verified_against_registry": true,
+    "items": [
+      {
+        "evidence_id": "EV-LOG-0001",
+        "source": "logs",
+        "timestamp": "2026-12-24T16:00:05+00:00",
+        "service": "edge-proxy",
+        "summary": "ERROR log in edge-proxy: TLS handshake failed for upstream payments-api.internal: certificate expired at 2026-12-24T16:00:00Z",
+        "untrusted_data": true,
+        "secrets_masked": false,
+        "injection_detected": false
+      },
+      {
+        "evidence_id": "EV-LOG-0002",
+        "source": "logs",
+        "timestamp": "2026-12-24T16:01:20+00:00",
+        "service": "edge-proxy",
+        "summary": "ERROR log in edge-proxy: HTTP 502 Bad Gateway returned to client: connection reset by peer during SSL negotiation",
+        "untrusted_data": true,
+        "secrets_masked": false,
+        "injection_detected": false
+      },
+      {
+        "evidence_id": "EV-LOG-0003",
+        "source": "logs",
+        "timestamp": "2026-12-24T16:03:45+00:00",
+        "service": "edge-proxy",
+        "summary": "CRITICAL log in edge-proxy: DNS/TLS transport probe failing 92% of calls to payments-api; 504 gateway timeout spikes reported",
+        "untrusted_data": true,
+        "secrets_masked": false,
+        "injection_detected": false
+      },
+      {
+        "evidence_id": "EV-LOG-0004",
+        "source": "logs",
+        "timestamp": "2026-12-24T16:05:10+00:00",
+        "service": "payments-api",
+        "summary": "WARNING log in payments-api: Inbound SSL socket reset before HTTP request headers received from edge-proxy",
+        "untrusted_data": true,
+        "secrets_masked": false,
+        "injection_detected": false
+      },
+      {
+        "evidence_id": "EV-MET-0001",
+        "source": "metrics",
+        "timestamp": "2026-12-24T16:10:00+00:00",
+        "service": "edge-proxy",
+        "summary": "edge-proxy error_rate=0.41ratio (baseline=0.002ratio)",
+        "untrusted_data": true,
+        "secrets_masked": false,
+        "injection_detected": false
+      },
+      {
+        "evidence_id": "EV-MET-0002",
+        "source": "metrics",
+        "timestamp": "2026-12-24T16:10:00+00:00",
+        "service": "edge-proxy",
+        "summary": "edge-proxy latency_p95_ms=3100.0ms (baseline=95.0ms)",
+        "untrusted_data": true,
+        "secrets_masked": false,
+        "injection_detected": false
+      },
+      {
+        "evidence_id": "EV-MET-0003",
+        "source": "metrics",
+        "timestamp": "2026-12-24T16:10:00+00:00",
+        "service": "payments-api",
+        "summary": "payments-api cpu_utilization_pct=14.0% (baseline=38.0%)",
+        "untrusted_data": true,
+        "secrets_masked": false,
+        "injection_detected": false
+      },
+      {
+        "evidence_id": "EV-MET-0004",
+        "source": "metrics",
+        "timestamp": "2026-12-24T16:10:00+00:00",
+        "service": "payments-api",
+        "summary": "payments-api memory_utilization_pct=41.0% (baseline=43.0%)",
+        "untrusted_data": true,
+        "secrets_masked": false,
+        "injection_detected": false
+      },
+      {
+        "evidence_id": "EV-DEP-0001",
+        "source": "deployments",
+        "timestamp": "2026-12-22T09:00:00+00:00",
+        "service": "payments-api",
+        "summary": "Deploy payments-api v5.0.3 -> v5.0.4 (succeeded): Routine dependency patch release 2 days prior",
+        "untrusted_data": true,
+        "secrets_masked": false,
+        "injection_detected": false
+      },
+      {
+        "evidence_id": "EV-CFG-0001",
+        "source": "config",
+        "timestamp": "2026-12-24T16:00:00+00:00",
+        "service": "edge-proxy",
+        "summary": "Config snapshot on edge-proxy (CFG-TLS-088): 3 key(s)",
+        "untrusted_data": true,
+        "secrets_masked": false,
+        "injection_detected": false
+      },
+      {
+        "evidence_id": "EV-SVC-0001",
+        "source": "dependencies",
+        "timestamp": "2026-12-24T16:25:00+00:00",
+        "service": "edge-proxy",
+        "summary": "Dependency edge-proxy -> payments-api (http, status=degraded)",
+        "untrusted_data": true,
+        "secrets_masked": false,
+        "injection_detected": false
+      },
+      {
+        "evidence_id": "EV-SVC-0002",
+        "source": "dependencies",
+        "timestamp": "2026-12-24T16:25:00+00:00",
+        "service": "payments-api",
+        "summary": "Dependency payments-api -> payments-ledger-db (database, status=healthy)",
+        "untrusted_data": true,
+        "secrets_masked": false,
+        "injection_detected": false
+      }
+    ]
+  },
+  "timeline": [
+    {
+      "timestamp": "2026-12-22T09:00:00Z",
+      "service": "payments-api",
+      "event_type": "deployment",
+      "description": "Deploy payments-api v5.0.3 -> v5.0.4 (succeeded): Routine dependency patch release 2 days prior",
+      "evidence_ids": [
+        "EV-DEP-0001"
+      ],
+      "is_change_event": true,
+      "is_error_event": false
+    },
+    {
+      "timestamp": "2026-12-24T16:00:05Z",
+      "service": "edge-proxy",
+      "event_type": "log_error",
+      "description": "ERROR log in edge-proxy: TLS handshake failed for upstream payments-api.internal: certificate expired at 2026-12-24T16:00:00Z",
+      "evidence_ids": [
+        "EV-LOG-0001"
+      ],
+      "is_change_event": false,
+      "is_error_event": true
+    },
+    {
+      "timestamp": "2026-12-24T16:01:20Z",
+      "service": "edge-proxy",
+      "event_type": "log_error",
+      "description": "ERROR log in edge-proxy: HTTP 502 Bad Gateway returned to client: connection reset by peer during SSL negotiation",
+      "evidence_ids": [
+        "EV-LOG-0002"
+      ],
+      "is_change_event": false,
+      "is_error_event": true
+    },
+    {
+      "timestamp": "2026-12-24T16:03:45Z",
+      "service": "edge-proxy",
+      "event_type": "log_critical",
+      "description": "CRITICAL log in edge-proxy: DNS/TLS transport probe failing 92% of calls to payments-api; 504 gateway timeout spikes reported",
+      "evidence_ids": [
+        "EV-LOG-0003"
+      ],
+      "is_change_event": false,
+      "is_error_event": true
+    },
+    {
+      "timestamp": "2026-12-24T16:05:10Z",
+      "service": "payments-api",
+      "event_type": "log_warning",
+      "description": "WARNING log in payments-api: Inbound SSL socket reset before HTTP request headers received from edge-proxy",
+      "evidence_ids": [
+        "EV-LOG-0004"
+      ],
+      "is_change_event": false,
+      "is_error_event": false
+    },
+    {
+      "timestamp": "2026-12-24T16:10:00Z",
+      "service": "edge-proxy",
+      "event_type": "metric_anomaly",
+      "description": "edge-proxy error_rate=0.41ratio (baseline=0.002ratio)",
+      "evidence_ids": [
+        "EV-MET-0001"
+      ],
+      "is_change_event": false,
+      "is_error_event": true
+    },
+    {
+      "timestamp": "2026-12-24T16:10:00Z",
+      "service": "edge-proxy",
+      "event_type": "metric_anomaly",
+      "description": "edge-proxy latency_p95_ms=3100.0ms (baseline=95.0ms)",
+      "evidence_ids": [
+        "EV-MET-0002"
+      ],
+      "is_change_event": false,
+      "is_error_event": true
+    },
+    {
+      "timestamp": "2026-12-24T16:10:00Z",
+      "service": "payments-api",
+      "event_type": "metric_anomaly",
+      "description": "payments-api cpu_utilization_pct=14.0% (baseline=38.0%)",
+      "evidence_ids": [
+        "EV-MET-0003"
+      ],
+      "is_change_event": false,
+      "is_error_event": true
+    },
+    {
+      "timestamp": "2026-12-24T16:25:00Z",
+      "service": "edge-proxy",
+      "event_type": "dependency_degraded",
+      "description": "Dependency edge-proxy -> payments-api (http, status=degraded)",
+      "evidence_ids": [
+        "EV-SVC-0001"
+      ],
+      "is_change_event": false,
+      "is_error_event": true
+    }
+  ],
+  "root_cause": {
+    "summary": "Expired TLS certificate: ERROR log in edge-proxy: TLS handshake failed for upstream payments-api.internal: certificate expired at 2026-12-24T16:00:00Z",
+    "service": "edge-proxy",
+    "domain": "network",
+    "evidence_ids": [
+      "EV-LOG-0001",
+      "EV-LOG-0002",
+      "EV-LOG-0003",
+      "EV-LOG-0004"
+    ],
+    "confidence_rationale": "supporting=0.60 (4 items) + diversity=0.06 (1 sources) + temporal=0.04 + completeness=0.08 (5/5 sources) - contradicting=0.00 (0 items) = 0.78",
+    "insufficient_evidence": false,
+    "is_inconclusive": false,
+    "missing_information": []
+  },
+  "confidence_score": 0.78,
+  "confidence_pct": 78.0,
+  "causal_chain": [
+    {
+      "step": 1,
+      "from_event": "Expired TLS certificate: ERROR log in edge-proxy: TLS handshake failed for upstream payments-api.internal: certificate expired at 2026-12-24T16:00:00Z",
+      "to_event": "Observed effect: ERROR log in edge-proxy: HTTP 502 Bad Gateway returned to client: connection reset by peer during SSL negotiation",
+      "mechanism": "Matched a specific failure signature in the cited evidence.",
+      "evidence_ids": [
+        "EV-LOG-0001"
+      ]
+    }
+  ],
+  "remediation_recommendation": [
+    {
+      "action_id": "REM-01",
+      "title": "Renew the expired TLS certificate",
+      "target_service": "edge-proxy",
+      "description": "Issue and install a valid certificate on the endpoint named in the cited log, then reload its TLS listener. Do not disable certificate verification.",
+      "minimal_change_rationale": "Minimal-blast-radius containment protects reliability when facing novel failure modes.",
+      "risk_level": "low",
+      "risks": [
+        "Partial mitigation if underlying anomaly involves multiple interacting factors."
+      ],
+      "expected_impact": "Reduces incident spread while preserving clean forensic state.",
+      "prerequisites": [
+        "On-call lead review of cited evidence items."
+      ],
+      "manual_command_hint": "# Operator review only",
+      "evidence_ids": [
+        "EV-LOG-0001"
+      ],
+      "requires_human_approval": true,
+      "executable": false
+    }
+  ],
+  "risks": {
+    "overall_risk": "low",
+    "action_risks": [
+      {
+        "action_id": "REM-01",
+        "risk_level": "low",
+        "risks": [
+          "Partial mitigation if underlying anomaly involves multiple interacting factors."
+        ]
+      }
+    ],
+    "safety_warnings": []
+  },
+  "impact": {
+    "blast_radius": "Scoped to service(s): edge-proxy, payments-api.",
+    "affected_services": [
+      "edge-proxy",
+      "payments-api"
+    ],
+    "expected_impact": [
+      "Reduces incident spread while preserving clean forensic state."
+    ]
+  },
+  "validation_plan": [
+    {
+      "step": 1,
+      "check": "TLS handshake succeeds and the served certificate expiry date is in the future.",
+      "expected_outcome": "TLS handshake succeeds and the served certificate expiry date is in the future.",
+      "signal_to_monitor": "error_rate"
+    }
+  ],
+  "rollback_plan": [
+    {
+      "step": 1,
+      "trigger_condition": "Error rate or metric drift worsens after manual change.",
+      "action": "Undo the single applied delta and engage cross-team SME escalation.",
+      "verification": "Confirm metrics return to pre-change state."
+    }
+  ],
+  "human_approval_status": "PENDING",
+  "human_approval_details": {
+    "status": "PENDING",
+    "reviewer": "",
+    "notes": "",
+    "decided_at": null,
+    "requires_human_approval": true,
+    "auto_executed": false
+  },
+  "changes_applied": false,
+  "execution_allowed": false,
+  "read_only_mode": true
+}
