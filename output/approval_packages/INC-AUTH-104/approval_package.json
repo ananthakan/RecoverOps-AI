@@ -1,6 +1,6 @@
 {
   "package_version": "1.0",
-  "generated_at": "2026-12-24T17:46:05.661861Z",
+  "generated_at": "2026-12-29T02:25:27.343621Z",
   "incident_metadata": {
     "incident_id": "INC-AUTH-104",
     "title": "Sudden spike in 401 Unauthorized and 403 Forbidden across user APIs",
@@ -10,7 +10,7 @@
       "auth-gateway",
       "profile-service"
     ],
-    "generated_at": "2026-12-24T17:46:05.659427+00:00",
+    "generated_at": "2026-12-29T02:25:27.340614+00:00",
     "analysis_engine": "deterministic_agents",
     "extra": {}
   },
@@ -215,10 +215,11 @@
     ],
     "sources_missing": [],
     "cited_evidence_ids": [
-      "EV-LOG-0001",
+      "EV-CFG-0001",
       "EV-LOG-0002",
       "EV-LOG-0003",
       "EV-LOG-0004",
+      "EV-LOG-0001",
       "EV-LOG-0005"
     ],
     "blocked_fake_citations": [],
@@ -447,14 +448,15 @@
     }
   ],
   "root_cause": {
-    "summary": "Authentication or credential failure on auth-gateway: Expired credentials, invalid tokens, or permission changes blocked service requests.",
+    "summary": "Signing key change broke token verification: Config change on auth-gateway (CFG-AUTH-551): jwt_active_key_id: jwt-2026-q3 -> jwt-2026-q4-rotated; jwt_accept_previous_key: true -> false",
     "service": "auth-gateway",
     "domain": "authentication",
     "evidence_ids": [
-      "EV-LOG-0001",
+      "EV-CFG-0001",
       "EV-LOG-0002",
       "EV-LOG-0003",
       "EV-LOG-0004",
+      "EV-LOG-0001",
       "EV-LOG-0005"
     ],
     "confidence_rationale": "supporting=0.60 (5 items) + diversity=0.06 (1 sources) + temporal=0.04 + completeness=0.08 (5/5 sources) - contradicting=0.00 (0 items) = 0.78",
@@ -467,21 +469,23 @@
   "causal_chain": [
     {
       "step": 1,
-      "from_event": "Internal failure in auth-gateway",
+      "from_event": "Signing key change broke token verification: Config change on auth-gateway (CFG-AUTH-551): jwt_active_key_id: jwt-2026-q3 -> jwt-2026-q4-rotated; jwt_accept_previous_key: true -> false",
       "to_event": "Metric symptom: auth-gateway error_rate=0.36ratio (baseline=0.008ratio)",
-      "mechanism": "User-facing or downstream requests failed, manifesting as observed incident symptoms.",
+      "mechanism": "Matched a specific failure signature in the cited evidence.",
       "evidence_ids": [
-        "EV-LOG-0001",
-        "EV-LOG-0002"
+        "EV-CFG-0001",
+        "EV-LOG-0002",
+        "EV-LOG-0003",
+        "EV-LOG-0004"
       ]
     }
   ],
   "remediation_recommendation": [
     {
       "action_id": "REM-01",
-      "title": "Contain and verify root change affecting auth-gateway (authentication)",
+      "title": "Restore a grace period for the previous signing key",
       "target_service": "auth-gateway",
-      "description": "Freeze non-essential changes, verify recent config/cert/credential/network deltas in read-only mode, and apply only the smallest reversible revert matching confirmed evidence.",
+      "description": "Accept the previous signing key for verification alongside the new one until old tokens expire. Skip this if the old key was rotated because it was compromised.",
       "minimal_change_rationale": "Minimal-blast-radius containment protects reliability when facing novel failure modes.",
       "risk_level": "low",
       "risks": [
@@ -491,13 +495,12 @@
       "prerequisites": [
         "On-call lead review of cited evidence items."
       ],
-      "manual_command_hint": "# Operator review only: inspect cited evidence IDs for auth-gateway before approving change",
+      "manual_command_hint": "# Operator review only",
       "evidence_ids": [
-        "EV-LOG-0001",
+        "EV-CFG-0001",
         "EV-LOG-0002",
         "EV-LOG-0003",
-        "EV-LOG-0004",
-        "EV-LOG-0005"
+        "EV-LOG-0004"
       ],
       "requires_human_approval": true,
       "executable": false
@@ -529,9 +532,9 @@
   "validation_plan": [
     {
       "step": 1,
-      "check": "Compare anomalous metrics against pre-incident baseline for 15 minutes.",
-      "expected_outcome": "Deviation returns within normal baseline band.",
-      "signal_to_monitor": "anomalous_metric_delta"
+      "check": "Signature mismatch errors stop and 401/403 rates return to baseline.",
+      "expected_outcome": "Signature mismatch errors stop and 401/403 rates return to baseline.",
+      "signal_to_monitor": "error_rate"
     }
   ],
   "rollback_plan": [

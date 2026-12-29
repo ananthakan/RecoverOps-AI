@@ -1,6 +1,6 @@
 {
   "package_version": "1.0",
-  "generated_at": "2026-12-24T17:46:04.466440Z",
+  "generated_at": "2026-12-29T02:25:27.305986Z",
   "incident_metadata": {
     "incident_id": "INC-DB-101",
     "title": "Checkout API request timeouts and elevated HTTP 500 rate",
@@ -10,7 +10,7 @@
       "checkout-service",
       "storefront-api"
     ],
-    "generated_at": "2026-12-24T17:46:04.463308+00:00",
+    "generated_at": "2026-12-29T02:25:27.302703+00:00",
     "analysis_engine": "deterministic_agents",
     "extra": {}
   },
@@ -245,10 +245,10 @@
     "sources_missing": [],
     "cited_evidence_ids": [
       "EV-CFG-0001",
-      "EV-LOG-0002",
       "EV-LOG-0003",
-      "EV-LOG-0004",
       "EV-LOG-0006",
+      "EV-LOG-0002",
+      "EV-LOG-0004",
       "EV-MET-0001"
     ],
     "blocked_fake_citations": [],
@@ -551,15 +551,15 @@
     }
   ],
   "root_cause": {
-    "summary": "Recent configuration change degraded checkout-service — triggered by: Config change on checkout-service (CFG-REV-718): db_pool_max_connections: 60 -> 6",
+    "summary": "Connection pool reduced on checkout-service: db_pool_max_connections 60 -> 6",
     "service": "checkout-service",
     "domain": "configuration",
     "evidence_ids": [
       "EV-CFG-0001",
-      "EV-LOG-0002",
       "EV-LOG-0003",
-      "EV-LOG-0004",
       "EV-LOG-0006",
+      "EV-LOG-0002",
+      "EV-LOG-0004",
       "EV-MET-0001"
     ],
     "confidence_rationale": "supporting=0.60 (6 items) + diversity=0.18 (3 sources) + temporal=0.12 + completeness=0.08 (5/5 sources) - contradicting=0.00 (0 items) = 0.95",
@@ -572,39 +572,22 @@
   "causal_chain": [
     {
       "step": 1,
-      "from_event": "Config change on checkout-service (CFG-REV-718): db_pool_max_connections: 60 -> 6",
-      "to_event": "checkout-service db_conn_pool_utilization_pct=98.9% (baseline=44.0%)",
-      "mechanism": "Change event altered runtime configuration or code path immediately before anomaly onset.",
-      "evidence_ids": [
-        "EV-CFG-0001"
-      ]
-    },
-    {
-      "step": 2,
-      "from_event": "checkout-service db_conn_pool_utilization_pct=98.9% (baseline=44.0%)",
-      "to_event": "WARNING log in checkout-service: db_pool acquire latency reached 1120ms; active=6/6 idle=0 waiting=19",
-      "mechanism": "Capacity exhaustion or dependency failure propagated errors to dependent callers.",
-      "evidence_ids": [
-        "EV-MET-0001"
-      ]
-    },
-    {
-      "step": 3,
-      "from_event": "Internal failure in checkout-service",
+      "from_event": "Connection pool reduced on checkout-service: db_pool_max_connections 60 -> 6",
       "to_event": "Observed effect: ERROR log in checkout-service: Database connection pool exhausted: query timeout after 5000ms waiting for postgres slot",
-      "mechanism": "User-facing or downstream requests failed, manifesting as observed incident symptoms.",
+      "mechanism": "Matched a specific failure signature in the cited evidence.",
       "evidence_ids": [
-        "EV-LOG-0002",
-        "EV-LOG-0003"
+        "EV-CFG-0001",
+        "EV-LOG-0003",
+        "EV-LOG-0006"
       ]
     }
   ],
   "remediation_recommendation": [
     {
       "action_id": "REM-01",
-      "title": "Revert only the offending configuration key(s) on checkout-service",
+      "title": "Restore db_pool_max_connections to 60",
       "target_service": "checkout-service",
-      "description": "Restore the specific changed configuration parameter(s) to their last known good value without altering unrelated settings or code versions.",
+      "description": "Set db_pool_max_connections back to 60 on checkout-service after checking why it was lowered.",
       "minimal_change_rationale": "Targeted key-level revert isolates the regression with minimal blast radius.",
       "risk_level": "low",
       "risks": [
@@ -616,12 +599,10 @@
         "Confirm last-known-good configuration diff in version control.",
         "Obtain change-owner or on-call lead approval."
       ],
-      "manual_command_hint": "# Operator review only: revert modified config key in checkout-service config store (staged rollout)",
+      "manual_command_hint": "# Operator review only",
       "evidence_ids": [
         "EV-CFG-0001",
-        "EV-LOG-0002",
         "EV-LOG-0003",
-        "EV-LOG-0004",
         "EV-LOG-0006"
       ],
       "requires_human_approval": true,
@@ -655,21 +636,9 @@
   "validation_plan": [
     {
       "step": 1,
-      "check": "Verify checkout-service loaded the reverted configuration value.",
-      "expected_outcome": "Active runtime config matches last-known-good value.",
-      "signal_to_monitor": "config_checksum / startup_config_log"
-    },
-    {
-      "step": 2,
-      "check": "Monitor primary error rate and latency for 10 minutes.",
-      "expected_outcome": "Error rate returns below 2% and p95 latency returns near baseline.",
-      "signal_to_monitor": "error_rate, latency_p95_ms"
-    },
-    {
-      "step": 3,
-      "check": "Confirm downstream symptoms subside across dependent services.",
-      "expected_outcome": "No new timeout/5xx bursts.",
-      "signal_to_monitor": "downstream_error_rate"
+      "check": "Pool exhaustion errors stop and error_rate returns to baseline.",
+      "expected_outcome": "Pool exhaustion errors stop and error_rate returns to baseline.",
+      "signal_to_monitor": "error_rate"
     }
   ],
   "rollback_plan": [

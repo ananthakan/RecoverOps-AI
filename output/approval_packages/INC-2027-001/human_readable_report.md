@@ -22,11 +22,11 @@
 
 ## 3. Root Cause & Confidence
 
-- **Most Likely Root Cause:** Recent configuration change degraded orders-service — triggered by: Config change on orders-service (CFG-CHG-412): db_pool_max_connections: 50 -> 5
+- **Most Likely Root Cause:** Connection pool reduced on orders-service: db_pool_max_connections 50 -> 5
 - **Target Service:** `orders-service`
 - **Confidence Score:** `0.95` (**95.0%**)
 - **Confidence Rationale:** supporting=0.60 (6 items) + diversity=0.18 (3 sources) + temporal=0.12 + completeness=0.08 (5/5 sources) - contradicting=0.00 (0 items) = 0.95
-- **Cited Evidence IDs:** `EV-CFG-0001`, `EV-LOG-0001`, `EV-LOG-0002`, `EV-LOG-0003`, `EV-LOG-0005`, `EV-MET-0001`
+- **Cited Evidence IDs:** `EV-CFG-0001`, `EV-LOG-0002`, `EV-LOG-0003`, `EV-LOG-0005`, `EV-LOG-0001`, `EV-MET-0001`
 - **Registry Verified:** `True` (blocked fake citations: `0`)
 
 ### Missing Information
@@ -34,12 +34,8 @@
 
 ## 4. Causal Chain
 
-1. **Config change on orders-service (CFG-CHG-412): db_pool_max_connections: 50 -> 5** → orders-service db_conn_pool_utilization_pct=99.2% (baseline=42.0%)  
-   *Mechanism:* Change event altered runtime configuration or code path immediately before anomaly onset. | *Evidence:* `EV-CFG-0001`
-2. **orders-service db_conn_pool_utilization_pct=99.2% (baseline=42.0%)** → WARNING log in orders-service: db_pool wait time exceeding 800ms; active=5/5 idle=0  
-   *Mechanism:* Capacity exhaustion or dependency failure propagated errors to dependent callers. | *Evidence:* `EV-MET-0001`
-3. **Internal failure in orders-service** → Observed effect: ERROR log in orders-service: Database connection pool exhausted: timeout acquiring postgres connection after 5000ms  
-   *Mechanism:* User-facing or downstream requests failed, manifesting as observed incident symptoms. | *Evidence:* `EV-LOG-0001`, `EV-LOG-0002`
+1. **Connection pool reduced on orders-service: db_pool_max_connections 50 -> 5** → Observed effect: ERROR log in orders-service: Database connection pool exhausted: timeout acquiring postgres connection after 5000ms  
+   *Mechanism:* Matched a specific failure signature in the cited evidence. | *Evidence:* `EV-CFG-0001`, `EV-LOG-0002`, `EV-LOG-0003`, `EV-LOG-0005`
 
 ## 5. Investigation Hypotheses
 
@@ -72,13 +68,13 @@
 
 ## 7. Remediation Recommendations (Advisory Only)
 
-### [REM-01] Revert only the offending configuration key(s) on orders-service
+### [REM-01] Restore db_pool_max_connections to 50
 - **Target Service:** `orders-service`
 - **Risk Level:** `low`
 - **Executable:** `false` (human approval mandatory)
 - **Minimal Change Rationale:** Targeted key-level revert isolates the regression with minimal blast radius.
 - **Expected Impact:** Restores previous stable operating threshold and clears cascading errors.
-- **Evidence IDs:** `EV-CFG-0001`, `EV-LOG-0001`, `EV-LOG-0002`, `EV-LOG-0003`, `EV-LOG-0005`
+- **Evidence IDs:** `EV-CFG-0001`, `EV-LOG-0002`, `EV-LOG-0003`, `EV-LOG-0005`
 
 ## 8. Risks & Impact
 
@@ -89,9 +85,7 @@
 
 ## 9. Validation Plan
 
-1. **Verify orders-service loaded the reverted configuration value.** — Expected: Active runtime config matches last-known-good value. (monitor `config_checksum / startup_config_log`)
-2. **Monitor primary error rate and latency for 10 minutes.** — Expected: Error rate returns below 2% and p95 latency returns near baseline. (monitor `error_rate, latency_p95_ms`)
-3. **Confirm downstream symptoms subside across dependent services.** — Expected: No new timeout/5xx bursts. (monitor `downstream_error_rate`)
+1. **Pool exhaustion errors stop and error_rate returns to baseline.** — Expected: Pool exhaustion errors stop and error_rate returns to baseline. (monitor `error_rate`)
 
 ## 10. Rollback Plan
 

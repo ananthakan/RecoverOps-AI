@@ -22,21 +22,17 @@
 
 ## 3. Root Cause & Confidence
 
-- **Most Likely Root Cause:** Recent configuration change degraded checkout-service — triggered by: Config change on checkout-service (CFG-REV-718): db_pool_max_connections: 60 -> 6
+- **Most Likely Root Cause:** Connection pool reduced on checkout-service: db_pool_max_connections 60 -> 6
 - **Target Service:** `checkout-service`
 - **Confidence Score:** `0.95` (**95.0%**)
 - **Confidence Rationale:** supporting=0.60 (6 items) + diversity=0.18 (3 sources) + temporal=0.12 + completeness=0.08 (5/5 sources) - contradicting=0.00 (0 items) = 0.95
-- **Cited Evidence IDs:** `EV-CFG-0001`, `EV-LOG-0002`, `EV-LOG-0003`, `EV-LOG-0004`, `EV-LOG-0006`, `EV-MET-0001`
+- **Cited Evidence IDs:** `EV-CFG-0001`, `EV-LOG-0003`, `EV-LOG-0006`, `EV-LOG-0002`, `EV-LOG-0004`, `EV-MET-0001`
 - **Registry Verified:** `True` (blocked fake citations: `0`)
 
 ## 4. Causal Chain
 
-1. **Config change on checkout-service (CFG-REV-718): db_pool_max_connections: 60 -> 6** → checkout-service db_conn_pool_utilization_pct=98.9% (baseline=44.0%)  
-   *Mechanism:* Change event altered runtime configuration or code path immediately before anomaly onset. | *Evidence:* `EV-CFG-0001`
-2. **checkout-service db_conn_pool_utilization_pct=98.9% (baseline=44.0%)** → WARNING log in checkout-service: db_pool acquire latency reached 1120ms; active=6/6 idle=0 waiting=19  
-   *Mechanism:* Capacity exhaustion or dependency failure propagated errors to dependent callers. | *Evidence:* `EV-MET-0001`
-3. **Internal failure in checkout-service** → Observed effect: ERROR log in checkout-service: Database connection pool exhausted: query timeout after 5000ms waiting for postgres slot  
-   *Mechanism:* User-facing or downstream requests failed, manifesting as observed incident symptoms. | *Evidence:* `EV-LOG-0002`, `EV-LOG-0003`
+1. **Connection pool reduced on checkout-service: db_pool_max_connections 60 -> 6** → Observed effect: ERROR log in checkout-service: Database connection pool exhausted: query timeout after 5000ms waiting for postgres slot  
+   *Mechanism:* Matched a specific failure signature in the cited evidence. | *Evidence:* `EV-CFG-0001`, `EV-LOG-0003`, `EV-LOG-0006`
 
 ## 5. Investigation Hypotheses
 
@@ -70,13 +66,13 @@
 
 ## 7. Remediation Recommendations (Advisory Only)
 
-### [REM-01] Revert only the offending configuration key(s) on checkout-service
+### [REM-01] Restore db_pool_max_connections to 60
 - **Target Service:** `checkout-service`
 - **Risk Level:** `low`
 - **Executable:** `false` (human approval mandatory)
 - **Minimal Change Rationale:** Targeted key-level revert isolates the regression with minimal blast radius.
 - **Expected Impact:** Restores previous stable operating threshold and clears cascading errors.
-- **Evidence IDs:** `EV-CFG-0001`, `EV-LOG-0002`, `EV-LOG-0003`, `EV-LOG-0004`, `EV-LOG-0006`
+- **Evidence IDs:** `EV-CFG-0001`, `EV-LOG-0003`, `EV-LOG-0006`
 
 ## 8. Risks & Impact
 
@@ -87,9 +83,7 @@
 
 ## 9. Validation Plan
 
-1. **Verify checkout-service loaded the reverted configuration value.** — Expected: Active runtime config matches last-known-good value. (monitor `config_checksum / startup_config_log`)
-2. **Monitor primary error rate and latency for 10 minutes.** — Expected: Error rate returns below 2% and p95 latency returns near baseline. (monitor `error_rate, latency_p95_ms`)
-3. **Confirm downstream symptoms subside across dependent services.** — Expected: No new timeout/5xx bursts. (monitor `downstream_error_rate`)
+1. **Pool exhaustion errors stop and error_rate returns to baseline.** — Expected: Pool exhaustion errors stop and error_rate returns to baseline. (monitor `error_rate`)
 
 ## 10. Rollback Plan
 

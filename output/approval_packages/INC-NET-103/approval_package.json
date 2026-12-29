@@ -1,6 +1,6 @@
 {
   "package_version": "1.0",
-  "generated_at": "2026-12-24T17:46:05.266934Z",
+  "generated_at": "2026-12-29T02:25:27.331828Z",
   "incident_metadata": {
     "incident_id": "INC-NET-103",
     "title": "Edge gateway 502/504 errors and TLS handshake resets to payments-api",
@@ -10,7 +10,7 @@
       "edge-proxy",
       "payments-api"
     ],
-    "generated_at": "2026-12-24T17:46:05.264544+00:00",
+    "generated_at": "2026-12-29T02:25:27.328874+00:00",
     "analysis_engine": "deterministic_agents",
     "extra": {}
   },
@@ -434,7 +434,7 @@
     }
   ],
   "root_cause": {
-    "summary": "Network connectivity or gateway failure affecting edge-proxy: DNS, TLS, routing, or socket failures prevented reliable inter-service communication.",
+    "summary": "Expired TLS certificate: ERROR log in edge-proxy: TLS handshake failed for upstream payments-api.internal: certificate expired at 2026-12-24T16:00:00Z",
     "service": "edge-proxy",
     "domain": "network",
     "evidence_ids": [
@@ -453,21 +453,20 @@
   "causal_chain": [
     {
       "step": 1,
-      "from_event": "Internal failure in edge-proxy",
+      "from_event": "Expired TLS certificate: ERROR log in edge-proxy: TLS handshake failed for upstream payments-api.internal: certificate expired at 2026-12-24T16:00:00Z",
       "to_event": "Observed effect: ERROR log in edge-proxy: HTTP 502 Bad Gateway returned to client: connection reset by peer during SSL negotiation",
-      "mechanism": "User-facing or downstream requests failed, manifesting as observed incident symptoms.",
+      "mechanism": "Matched a specific failure signature in the cited evidence.",
       "evidence_ids": [
-        "EV-LOG-0001",
-        "EV-LOG-0002"
+        "EV-LOG-0001"
       ]
     }
   ],
   "remediation_recommendation": [
     {
       "action_id": "REM-01",
-      "title": "Contain and verify root change affecting edge-proxy (network)",
+      "title": "Renew the expired TLS certificate",
       "target_service": "edge-proxy",
-      "description": "Freeze non-essential changes, verify recent config/cert/credential/network deltas in read-only mode, and apply only the smallest reversible revert matching confirmed evidence.",
+      "description": "Issue and install a valid certificate on the endpoint named in the cited log, then reload its TLS listener. Do not disable certificate verification.",
       "minimal_change_rationale": "Minimal-blast-radius containment protects reliability when facing novel failure modes.",
       "risk_level": "low",
       "risks": [
@@ -477,12 +476,9 @@
       "prerequisites": [
         "On-call lead review of cited evidence items."
       ],
-      "manual_command_hint": "# Operator review only: inspect cited evidence IDs for edge-proxy before approving change",
+      "manual_command_hint": "# Operator review only",
       "evidence_ids": [
-        "EV-LOG-0001",
-        "EV-LOG-0002",
-        "EV-LOG-0003",
-        "EV-LOG-0004"
+        "EV-LOG-0001"
       ],
       "requires_human_approval": true,
       "executable": false
@@ -514,9 +510,9 @@
   "validation_plan": [
     {
       "step": 1,
-      "check": "Compare anomalous metrics against pre-incident baseline for 15 minutes.",
-      "expected_outcome": "Deviation returns within normal baseline band.",
-      "signal_to_monitor": "anomalous_metric_delta"
+      "check": "TLS handshake succeeds and the served certificate expiry date is in the future.",
+      "expected_outcome": "TLS handshake succeeds and the served certificate expiry date is in the future.",
+      "signal_to_monitor": "error_rate"
     }
   ],
   "rollback_plan": [

@@ -39,7 +39,7 @@
 1. **telemetry-ingestor partition_cursor_drift_score=84.0pts (baseline=10.0pts)** → ERROR log in telemetry-ingestor: Unexpected frame parity mismatch; batch checksum diverged on shard-3  
    *Mechanism:* Capacity exhaustion or dependency failure propagated errors to dependent callers. | *Evidence:* `EV-MET-0001`
 2. **Internal failure in telemetry-ingestor** → Observed effect: ERROR log in telemetry-ingestor: Partition cursor skew detected with unknown cause; retrying batch  
-   *Mechanism:* User-facing or downstream requests failed, manifesting as observed incident symptoms. | *Evidence:* `EV-LOG-0001`, `EV-LOG-0002`
+   *Mechanism:* User-facing or downstream requests failed, manifesting as observed incident symptoms. | *Evidence:* `EV-LOG-0001`, `EV-LOG-0003`
 
 ## 5. Investigation Hypotheses
 

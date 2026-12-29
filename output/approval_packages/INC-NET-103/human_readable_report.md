@@ -22,7 +22,7 @@
 
 ## 3. Root Cause & Confidence
 
-- **Most Likely Root Cause:** Network connectivity or gateway failure affecting edge-proxy: DNS, TLS, routing, or socket failures prevented reliable inter-service communication.
+- **Most Likely Root Cause:** Expired TLS certificate: ERROR log in edge-proxy: TLS handshake failed for upstream payments-api.internal: certificate expired at 2026-12-24T16:00:00Z
 - **Target Service:** `edge-proxy`
 - **Confidence Score:** `0.78` (**78.0%**)
 - **Confidence Rationale:** supporting=0.60 (4 items) + diversity=0.06 (1 sources) + temporal=0.04 + completeness=0.08 (5/5 sources) - contradicting=0.00 (0 items) = 0.78
@@ -31,8 +31,8 @@
 
 ## 4. Causal Chain
 
-1. **Internal failure in edge-proxy** → Observed effect: ERROR log in edge-proxy: HTTP 502 Bad Gateway returned to client: connection reset by peer during SSL negotiation  
-   *Mechanism:* User-facing or downstream requests failed, manifesting as observed incident symptoms. | *Evidence:* `EV-LOG-0001`, `EV-LOG-0002`
+1. **Expired TLS certificate: ERROR log in edge-proxy: TLS handshake failed for upstream payments-api.internal: certificate expired at 2026-12-24T16:00:00Z** → Observed effect: ERROR log in edge-proxy: HTTP 502 Bad Gateway returned to client: connection reset by peer during SSL negotiation  
+   *Mechanism:* Matched a specific failure signature in the cited evidence. | *Evidence:* `EV-LOG-0001`
 
 ## 5. Investigation Hypotheses
 
@@ -65,13 +65,13 @@
 
 ## 7. Remediation Recommendations (Advisory Only)
 
-### [REM-01] Contain and verify root change affecting edge-proxy (network)
+### [REM-01] Renew the expired TLS certificate
 - **Target Service:** `edge-proxy`
 - **Risk Level:** `low`
 - **Executable:** `false` (human approval mandatory)
 - **Minimal Change Rationale:** Minimal-blast-radius containment protects reliability when facing novel failure modes.
 - **Expected Impact:** Reduces incident spread while preserving clean forensic state.
-- **Evidence IDs:** `EV-LOG-0001`, `EV-LOG-0002`, `EV-LOG-0003`, `EV-LOG-0004`
+- **Evidence IDs:** `EV-LOG-0001`
 
 ## 8. Risks & Impact
 
@@ -82,7 +82,7 @@
 
 ## 9. Validation Plan
 
-1. **Compare anomalous metrics against pre-incident baseline for 15 minutes.** — Expected: Deviation returns within normal baseline band. (monitor `anomalous_metric_delta`)
+1. **TLS handshake succeeds and the served certificate expiry date is in the future.** — Expected: TLS handshake succeeds and the served certificate expiry date is in the future. (monitor `error_rate`)
 
 ## 10. Rollback Plan
 

@@ -33,4 +33,4 @@ Database pool exhaustion, bad deployment, unknown drift and healthy baseline.
 - Performance on unseen incidents is not established.
 
 ## Usage declaration
-The demo needs no API key. AI assistants used in development: Google Antigravity, ChatGPT and Claude.
+The deterministic demo needs no API key; optional AI analysis uses `GEMINI_API_KEY` server-side. AI assistants and media tools used in development: Google Antigravity, ChatGPT, Claude, Gemini API (`gemini-3.5-flash-lite`, `gemini-3.8-flash-tts`, `gemini-transcribe-1`), Remotion, and Invideo.

@@ -1,6 +1,6 @@
 {
   "package_version": "1.0",
-  "generated_at": "2026-12-24T17:46:04.852862Z",
+  "generated_at": "2026-12-29T02:25:27.320004Z",
   "incident_metadata": {
     "incident_id": "INC-DEP-102",
     "title": "Invoice generator pod restart loop and HTTP 503 responses",
@@ -10,7 +10,7 @@
       "billing-gateway",
       "invoice-service"
     ],
-    "generated_at": "2026-12-24T17:46:04.849887+00:00",
+    "generated_at": "2026-12-29T02:25:27.316333+00:00",
     "analysis_engine": "deterministic_agents",
     "extra": {}
   },

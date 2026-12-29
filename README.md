@@ -72,3 +72,10 @@ Approval Dashboard           (dashboard.py: Streamlit human review, NO auto-exec
 - **Live source (local demo service):** `python demo/checkout_service.py`, then `python main.py --live http://127.0.0.1:8765` (wait 20 s for the fault), or "Pull live snapshot" in the dashboard.
 - **Request More Investigation:** attach additional telemetry for the same incident and re-run. The new result needs a new decision.
 - **Persistence:** decisions, uploaded bundles and packages are kept in `output/state/`.
+
+## Submission Artifacts
+
+- **Design Document & Usage Declaration:** [DESIGN.md](DESIGN.md)
+- **Approval Packages & Reasoning Traces:** [submission/](submission/) and [output/approval_packages/](output/approval_packages/) (`approval_package.json`, `human_readable_report.md`, `investigation_trace.json`)
+- **Presentation:** [submission/RecoverOps-AI_Level2.pptx](submission/RecoverOps-AI_Level2.pptx)
+- **Demo Video (1080p, English voiceover & captions):** [submission/RecoverOps-AI_Demo.mp4](submission/RecoverOps-AI_Demo.mp4)

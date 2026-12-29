@@ -1,6 +1,6 @@
 {
   "package_version": "1.0",
-  "generated_at": "2026-12-24T17:46:06.829060Z",
+  "generated_at": "2026-12-29T02:25:27.282723Z",
   "incident_metadata": {
     "incident_id": "INC-2027-001",
     "title": "Orders API elevated 500 errors and DB pool exhaustion",
@@ -10,7 +10,7 @@
       "api-gateway",
       "orders-service"
     ],
-    "generated_at": "2026-12-24T17:46:06.826214+00:00",
+    "generated_at": "2026-12-29T02:25:27.279055+00:00",
     "analysis_engine": "deterministic_agents",
     "extra": {}
   },
@@ -243,10 +243,10 @@
     ],
     "cited_evidence_ids": [
       "EV-CFG-0001",
-      "EV-LOG-0001",
       "EV-LOG-0002",
       "EV-LOG-0003",
       "EV-LOG-0005",
+      "EV-LOG-0001",
       "EV-MET-0001"
     ],
     "blocked_fake_citations": [],
@@ -508,15 +508,15 @@
     }
   ],
   "root_cause": {
-    "summary": "Recent configuration change degraded orders-service — triggered by: Config change on orders-service (CFG-CHG-412): db_pool_max_connections: 50 -> 5",
+    "summary": "Connection pool reduced on orders-service: db_pool_max_connections 50 -> 5",
     "service": "orders-service",
     "domain": "configuration",
     "evidence_ids": [
       "EV-CFG-0001",
-      "EV-LOG-0001",
       "EV-LOG-0002",
       "EV-LOG-0003",
       "EV-LOG-0005",
+      "EV-LOG-0001",
       "EV-MET-0001"
     ],
     "confidence_rationale": "supporting=0.60 (6 items) + diversity=0.18 (3 sources) + temporal=0.12 + completeness=0.08 (5/5 sources) - contradicting=0.00 (0 items) = 0.95",
@@ -531,39 +531,23 @@
   "causal_chain": [
     {
       "step": 1,
-      "from_event": "Config change on orders-service (CFG-CHG-412): db_pool_max_connections: 50 -> 5",
-      "to_event": "orders-service db_conn_pool_utilization_pct=99.2% (baseline=42.0%)",
-      "mechanism": "Change event altered runtime configuration or code path immediately before anomaly onset.",
-      "evidence_ids": [
-        "EV-CFG-0001"
-      ]
-    },
-    {
-      "step": 2,
-      "from_event": "orders-service db_conn_pool_utilization_pct=99.2% (baseline=42.0%)",
-      "to_event": "WARNING log in orders-service: db_pool wait time exceeding 800ms; active=5/5 idle=0",
-      "mechanism": "Capacity exhaustion or dependency failure propagated errors to dependent callers.",
-      "evidence_ids": [
-        "EV-MET-0001"
-      ]
-    },
-    {
-      "step": 3,
-      "from_event": "Internal failure in orders-service",
+      "from_event": "Connection pool reduced on orders-service: db_pool_max_connections 50 -> 5",
       "to_event": "Observed effect: ERROR log in orders-service: Database connection pool exhausted: timeout acquiring postgres connection after 5000ms",
-      "mechanism": "User-facing or downstream requests failed, manifesting as observed incident symptoms.",
+      "mechanism": "Matched a specific failure signature in the cited evidence.",
       "evidence_ids": [
-        "EV-LOG-0001",
-        "EV-LOG-0002"
+        "EV-CFG-0001",
+        "EV-LOG-0002",
+        "EV-LOG-0003",
+        "EV-LOG-0005"
       ]
     }
   ],
   "remediation_recommendation": [
     {
       "action_id": "REM-01",
-      "title": "Revert only the offending configuration key(s) on orders-service",
+      "title": "Restore db_pool_max_connections to 50",
       "target_service": "orders-service",
-      "description": "Restore the specific changed configuration parameter(s) to their last known good value without altering unrelated settings or code versions.",
+      "description": "Set db_pool_max_connections back to 50 on orders-service after checking why it was lowered.",
       "minimal_change_rationale": "Targeted key-level revert isolates the regression with minimal blast radius.",
       "risk_level": "low",
       "risks": [
@@ -575,10 +559,9 @@
         "Confirm last-known-good configuration diff in version control.",
         "Obtain change-owner or on-call lead approval."
       ],
-      "manual_command_hint": "# Operator review only: revert modified config key in orders-service config store (staged rollout)",
+      "manual_command_hint": "# Operator review only",
       "evidence_ids": [
         "EV-CFG-0001",
-        "EV-LOG-0001",
         "EV-LOG-0002",
         "EV-LOG-0003",
         "EV-LOG-0005"
@@ -614,21 +597,9 @@
   "validation_plan": [
     {
       "step": 1,
-      "check": "Verify orders-service loaded the reverted configuration value.",
-      "expected_outcome": "Active runtime config matches last-known-good value.",
-      "signal_to_monitor": "config_checksum / startup_config_log"
-    },
-    {
-      "step": 2,
-      "check": "Monitor primary error rate and latency for 10 minutes.",
-      "expected_outcome": "Error rate returns below 2% and p95 latency returns near baseline.",
-      "signal_to_monitor": "error_rate, latency_p95_ms"
-    },
-    {
-      "step": 3,
-      "check": "Confirm downstream symptoms subside across dependent services.",
-      "expected_outcome": "No new timeout/5xx bursts.",
-      "signal_to_monitor": "downstream_error_rate"
+      "check": "Pool exhaustion errors stop and error_rate returns to baseline.",
+      "expected_outcome": "Pool exhaustion errors stop and error_rate returns to baseline.",
+      "signal_to_monitor": "error_rate"
     }
   ],
   "rollback_plan": [

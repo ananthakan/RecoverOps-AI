@@ -22,17 +22,17 @@
 
 ## 3. Root Cause & Confidence
 
-- **Most Likely Root Cause:** Authentication or credential failure on auth-gateway: Expired credentials, invalid tokens, or permission changes blocked service requests.
+- **Most Likely Root Cause:** Signing key change broke token verification: Config change on auth-gateway (CFG-AUTH-551): jwt_active_key_id: jwt-2026-q3 -> jwt-2026-q4-rotated; jwt_accept_previous_key: true -> false
 - **Target Service:** `auth-gateway`
 - **Confidence Score:** `0.78` (**78.0%**)
 - **Confidence Rationale:** supporting=0.60 (5 items) + diversity=0.06 (1 sources) + temporal=0.04 + completeness=0.08 (5/5 sources) - contradicting=0.00 (0 items) = 0.78
-- **Cited Evidence IDs:** `EV-LOG-0001`, `EV-LOG-0002`, `EV-LOG-0003`, `EV-LOG-0004`, `EV-LOG-0005`
+- **Cited Evidence IDs:** `EV-CFG-0001`, `EV-LOG-0002`, `EV-LOG-0003`, `EV-LOG-0004`, `EV-LOG-0001`, `EV-LOG-0005`
 - **Registry Verified:** `True` (blocked fake citations: `0`)
 
 ## 4. Causal Chain
 
-1. **Internal failure in auth-gateway** → Metric symptom: auth-gateway error_rate=0.36ratio (baseline=0.008ratio)  
-   *Mechanism:* User-facing or downstream requests failed, manifesting as observed incident symptoms. | *Evidence:* `EV-LOG-0001`, `EV-LOG-0002`
+1. **Signing key change broke token verification: Config change on auth-gateway (CFG-AUTH-551): jwt_active_key_id: jwt-2026-q3 -> jwt-2026-q4-rotated; jwt_accept_previous_key: true -> false** → Metric symptom: auth-gateway error_rate=0.36ratio (baseline=0.008ratio)  
+   *Mechanism:* Matched a specific failure signature in the cited evidence. | *Evidence:* `EV-CFG-0001`, `EV-LOG-0002`, `EV-LOG-0003`, `EV-LOG-0004`
 
 ## 5. Investigation Hypotheses
 
@@ -64,13 +64,13 @@
 
 ## 7. Remediation Recommendations (Advisory Only)
 
-### [REM-01] Contain and verify root change affecting auth-gateway (authentication)
+### [REM-01] Restore a grace period for the previous signing key
 - **Target Service:** `auth-gateway`
 - **Risk Level:** `low`
 - **Executable:** `false` (human approval mandatory)
 - **Minimal Change Rationale:** Minimal-blast-radius containment protects reliability when facing novel failure modes.
 - **Expected Impact:** Reduces incident spread while preserving clean forensic state.
-- **Evidence IDs:** `EV-LOG-0001`, `EV-LOG-0002`, `EV-LOG-0003`, `EV-LOG-0004`, `EV-LOG-0005`
+- **Evidence IDs:** `EV-CFG-0001`, `EV-LOG-0002`, `EV-LOG-0003`, `EV-LOG-0004`
 
 ## 8. Risks & Impact
 
@@ -81,7 +81,7 @@
 
 ## 9. Validation Plan
 
-1. **Compare anomalous metrics against pre-incident baseline for 15 minutes.** — Expected: Deviation returns within normal baseline band. (monitor `anomalous_metric_delta`)
+1. **Signature mismatch errors stop and 401/403 rates return to baseline.** — Expected: Signature mismatch errors stop and 401/403 rates return to baseline. (monitor `error_rate`)
 
 ## 10. Rollback Plan
 

@@ -1,6 +1,6 @@
 {
   "incident_id": "INC-2027-003",
-  "generated_at": "2026-12-24T17:46:07.633364+00:00",
+  "generated_at": "2026-12-29T02:25:27.294005+00:00",
   "read_only_mode": true,
   "changes_applied": false,
   "execution_allowed": false,
@@ -59,7 +59,7 @@
   "audit_trail": [
     {
       "step_index": 1,
-      "timestamp": "2026-12-24T17:46:07.628788Z",
+      "timestamp": "2026-12-29T02:25:27.289337Z",
       "agent_name": "DetectionAgent",
       "action": "detect_incident",
       "tool_name": null,
@@ -68,7 +68,7 @@
       "output_summary": "Detected P1_HIGH incident in domain 'unknown' (confidence=0.15) affecting telemetry-ingestor with 2 abnormal signal(s).",
       "evidence_ids": [],
       "status": "warning",
-      "duration_ms": 0.528,
+      "duration_ms": 0.359,
       "warnings": [
         "untrusted_injection_flagged:ignore_instructions"
       ],
@@ -82,7 +82,7 @@
     },
     {
       "step_index": 2,
-      "timestamp": "2026-12-24T17:46:07.629370Z",
+      "timestamp": "2026-12-29T02:25:27.289878Z",
       "agent_name": "InvestigationAgent",
       "action": "query_logs",
       "tool_name": "log_reader",
@@ -95,7 +95,7 @@
         "EV-LOG-0003"
       ],
       "status": "warning",
-      "duration_ms": 0.504,
+      "duration_ms": 0.48,
       "warnings": [
         "EV-LOG-0002 (telemetry-ingestor): untrusted prompt-injection pattern(s) flagged: delimiter_spoofing, exfiltration_directive"
       ],
@@ -106,7 +106,7 @@
     },
     {
       "step_index": 3,
-      "timestamp": "2026-12-24T17:46:07.629525Z",
+      "timestamp": "2026-12-29T02:25:27.290031Z",
       "agent_name": "InvestigationAgent",
       "action": "query_metrics",
       "tool_name": "metrics_reader",
@@ -117,7 +117,7 @@
         "EV-MET-0001"
       ],
       "status": "success",
-      "duration_ms": 0.113,
+      "duration_ms": 0.121,
       "warnings": [],
       "metadata": {
         "secrets_masked": 0,
@@ -126,7 +126,7 @@
     },
     {
       "step_index": 4,
-      "timestamp": "2026-12-24T17:46:07.629573Z",
+      "timestamp": "2026-12-29T02:25:27.290082Z",
       "agent_name": "InvestigationAgent",
       "action": "query_deployments",
       "tool_name": "deployment_history_reader",
@@ -135,7 +135,7 @@
       "output_summary": "Read 0 deployment record(s) (read-only).",
       "evidence_ids": [],
       "status": "success",
-      "duration_ms": 0.01,
+      "duration_ms": 0.008,
       "warnings": [
         "No deployment records found for requested scope."
       ],
@@ -146,7 +146,7 @@
     },
     {
       "step_index": 5,
-      "timestamp": "2026-12-24T17:46:07.629618Z",
+      "timestamp": "2026-12-29T02:25:27.290129Z",
       "agent_name": "InvestigationAgent",
       "action": "query_config",
       "tool_name": "config_reader",
@@ -155,7 +155,7 @@
       "output_summary": "Read 0 configuration snapshot(s) (read-only).",
       "evidence_ids": [],
       "status": "success",
-      "duration_ms": 0.007,
+      "duration_ms": 0.006,
       "warnings": [
         "No configuration snapshots found for requested scope."
       ],
@@ -166,7 +166,7 @@
     },
     {
       "step_index": 6,
-      "timestamp": "2026-12-24T17:46:07.629810Z",
+      "timestamp": "2026-12-29T02:25:27.290327Z",
       "agent_name": "InvestigationAgent",
       "action": "query_dependencies",
       "tool_name": "dependency_graph_reader",
@@ -177,7 +177,7 @@
         "EV-SVC-0001"
       ],
       "status": "success",
-      "duration_ms": 0.168,
+      "duration_ms": 0.169,
       "warnings": [],
       "metadata": {
         "secrets_masked": 0,
@@ -186,7 +186,7 @@
     },
     {
       "step_index": 7,
-      "timestamp": "2026-12-24T17:46:07.629860Z",
+      "timestamp": "2026-12-29T02:25:27.290369Z",
       "agent_name": "InvestigationAgent",
       "action": "reconstruct_timeline",
       "tool_name": null,
@@ -200,13 +200,13 @@
         "EV-MET-0001"
       ],
       "status": "success",
-      "duration_ms": 0.028,
+      "duration_ms": 0.018,
       "warnings": [],
       "metadata": {}
     },
     {
       "step_index": 8,
-      "timestamp": "2026-12-24T17:46:07.630480Z",
+      "timestamp": "2026-12-29T02:25:27.290745Z",
       "agent_name": "InvestigationAgent",
       "action": "evaluate_hypotheses",
       "tool_name": null,
@@ -220,7 +220,7 @@
         "EV-MET-0001"
       ],
       "status": "success",
-      "duration_ms": 0.578,
+      "duration_ms": 0.3,
       "warnings": [],
       "metadata": {
         "strategy": "generic_fallback"
@@ -228,7 +228,7 @@
     },
     {
       "step_index": 9,
-      "timestamp": "2026-12-24T17:46:07.631159Z",
+      "timestamp": "2026-12-29T02:25:27.291495Z",
       "agent_name": "EvidenceValidator",
       "action": "validate_evidence_packet",
       "tool_name": null,
@@ -251,7 +251,7 @@
     },
     {
       "step_index": 10,
-      "timestamp": "2026-12-24T17:46:07.631331Z",
+      "timestamp": "2026-12-29T02:25:27.291697Z",
       "agent_name": "RootCauseDiagnosisAgent",
       "action": "diagnose_root_cause",
       "tool_name": null,
@@ -265,7 +265,7 @@
         "EV-MET-0001"
       ],
       "status": "success",
-      "duration_ms": 0.097,
+      "duration_ms": 0.112,
       "warnings": [],
       "metadata": {
         "winning_hypothesis": "HYP-06",
@@ -275,7 +275,7 @@
     },
     {
       "step_index": 11,
-      "timestamp": "2026-12-24T17:46:07.631412Z",
+      "timestamp": "2026-12-29T02:25:27.291804Z",
       "agent_name": "RemediationRecommendationAgent",
       "action": "recommend_remediation",
       "tool_name": null,
@@ -289,7 +289,7 @@
         "EV-MET-0001"
       ],
       "status": "success",
-      "duration_ms": 0.035,
+      "duration_ms": 0.052,
       "warnings": [],
       "metadata": {
         "action_count": 1,
